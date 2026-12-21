@@ -24,7 +24,7 @@ status: in-progress
 | **System Context** | ✅ **approved** (Checkpoint 3, 2026-12-21) | `system-context.md` |
 | **Units** | ✅ **approved** (Checkpoint 3, 2026-12-21) | `units.md` + `units/{UUU}-{unit-name}/unit-brief.md` ×12 |
 | **Stories** | 🟡 **62 created** — pending review (Workbook Step 11) | `units/{UUU}-{unit-name}/stories/{SSS}-*.md` ×62 + `memory-bank/story-index.md` |
-| Bolt Plan | ⬜ not started | `memory-bank/bolts/bolt-*.md` |
+| **Bolt Plan** | 🟡 **45 bolts planned** — pending **Checkpoint 4** | `memory-bank/bolts/bolt-plan.md` + `memory-bank/bolts/{BBB}-{unit-name}/bolt.md` ×45 |
 
 ## Summary
 
@@ -34,7 +34,7 @@ status: in-progress
 | Non-Functional Requirements | **16** (NFR-01…NFR-16, carried forward from the brief with measurable targets) |
 | Units | **12** (11 backend + 1 frontend) |
 | Stories | **62** (59 Must, 3 Should) across the 12 units |
-| Bolts Planned | 0 (Workbook Step 12; 41 suggested across the unit briefs) |
+| Bolts Planned | **45** (30 DDD, 15 Simple) — 62/62 stories assigned, 3 blocked on open decisions |
 
 ## Units Breakdown
 
@@ -80,9 +80,10 @@ Numeric prefix is also the build order. FRs assigned to the unit owning the **ru
 | 2026-12-21 | Prototype content classified into three layers — **BEHAVIOUR** (executes), **MARKUP** (drawn, no code), **HARNESS** (demo scaffolding, out of scope) | Several of the most authoritative-looking elements — batch queue rows, surplus compensation table, ticket, function keys, Print/Next-batch buttons — have no code behind them. Without the distinction, invented numbers would be inherited as agreed rules, violating Lab Rule 2 | Yes |
 | 2026-12-21 | **CHECKPOINT 2 PASSED — Requirements approved** (`APPROVE REQUIREMENTS`, 2026-12-21T07:48:30Z) | Human validation of FR-01…FR-35 and NFR-01…NFR-16, including the five flagged items (tolerance band inclusive at both ends plus the prototype's undocumented `near` zone; FR-22 overshoot deliberately unspecified; tare taken from the brief against the prototype; per-component `max` is a display axis not scale capacity; tolerance is data, not a derived 0.5% formula) and the two honest gaps (FR-23 override and FR-14 calibration have no prototype reference behaviour) | **Yes** |
 | 2026-12-21 | **CHECKPOINT 3 PASSED — Units approved** (`APPROVE UNITS`, 2026-12-21T09:45:39Z) | Human validation of the 12-unit decomposition, the System Context it rests on, the 35/35 requirement mapping with owning and contributing units, the dependency graph (no cycles) and the five-wave execution order. Confirms the five checkpoint questions: every requirement belongs to a unit; units are capability-oriented not screen-oriented; dependencies are understandable; the Weighing Station is treated as more than a screen (`009-weighing-session` is XL and owns the rules, `012-station-ui` owns only 4 FRs per D-07); and the four integrations are separated behind their own adapter units with the dummies isolated in `002` | **Yes** |
-
 | 2026-12-21 | D-09 — stories assign **NFR-04, NFR-10 and NFR-15 to no story** | They are not implementable or testable in Construction: NFR-04 is uptime (an Operations property), NFR-10 is IP54 hardware procurement, NFR-15 has **unknown figures (A-15)**. Writing acceptance criteria against an unknown volume would be inventing a requirement, contrary to Lab Rule 2. NFR-10's real consequences — gloved targets and 1.5 m legibility — *are* storied, via NFR-07 and NFR-08 | Yes |
 | 2026-12-21 | NFR-02 (≤3 s batch selection) was **missing from the first story draft** and added after a mechanical coverage check | Found by scripting the FR/NFR sweep rather than reviewing by eye. Recorded because it shows the sweep earns its keep — a reviewer reading 62 files would plausibly have missed it | Yes |
+| 2026-12-21 | D-10 — bolts `034-007-batch-management` and `035-010-audit-and-traceability` **execute outside their unit's wave** | Story-level planning exposed an ordering constraint unit-level planning could not see: batch completion and traceability assembly both consume confirmed `WEIGHING_RECORD`s, which do not exist until bolt `030`. Only the *append* half of unit 010 is genuinely dependency-free. Recorded rather than quietly reordered — the unit graph in `units.md` stays correct at unit granularity; this refines it at story granularity | Yes |
+| 2026-12-21 | D-11 — three bolts ship as `status: blocked` rather than being built on an assumed answer | `018` (scanner degradation), `032` (surplus + A-08) and `040` (login screen, transitively). Marking them blocked makes the Construction Agent skip them as next-executable, enforcing Lab Rule 2 mechanically instead of relying on the implementer remembering | Yes |
 
 ## Scope Changes
 
@@ -128,8 +129,20 @@ Numeric prefix is also the build order. FRs assigned to the unit owning the **ru
 5. ~~Units (Workbook Step 10)~~ ✅ **12 units, `units.md` + 12 unit briefs**
 6. ~~**Checkpoint 3** — validate Units~~ ✅ **APPROVED 2026-12-21T09:45:39Z**
 7. ~~Stories (Workbook Step 11)~~ ✅ **62 stories, one file each, 35/35 FR coverage, complete UI/UX mapping — `story-index.md`**
-8. **→ NEXT:** **Bolt Plan** (Workbook Step 12) — group the 62 stories into executable bolts respecting the five-wave dependency order; Simple bolts for UI, integration and utility work, DDD bolts for domain-heavy backend work
-9. Then: **CHECKPOINT 4** — validate the Bolt Plan → Part C Construction (Steps 13–35)
+8. ~~Bolt Plan (Workbook Step 12)~~ ✅ **45 bolts (30 DDD, 15 Simple), 62/62 stories assigned, no cycles, validated mechanically — `memory-bank/bolts/bolt-plan.md`**
+9. **→ NEXT:** **CHECKPOINT 4 — INCEPTION COMPLETE.** Validate the Bolt Plan (`APPROVE BOLT PLAN`)
+10. Then: Part C Construction (Steps 13–35). First executable bolt is **`001-001-weighing-kernel`** — the `Quantity` type, because NFR-16 is inherited by everything after it
+
+### Blocked before Construction reaches them
+
+| Bolt | Decision needed | Needed by |
+|------|-----------------|-----------|
+| `018-005-scanner-integration` | Scanner-failure degradation vs badge-only login — a dead scanner locks out every operator. Recommendation: manual credential entry, PIN retained | **Before Wave 2 completes** |
+| `032-009-weighing-session` | Surplus arithmetic (`actual − target` vs `actual − (target + tol)`) and whether to suggest A-08 compensation at all | Workbook Step 24 |
+| `040-012-station-ui` | Blocked transitively by `018` — the login screen needs to know whether it has a manual-entry path | Wave 5 |
+
+The ticket barcode payload is a fourth open item but **does not block**: bolt `037` makes it a configured
+expression, which is what NFR-14 requires anyway.
 
 ## Dependencies
 
