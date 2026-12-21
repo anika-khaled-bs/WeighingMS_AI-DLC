@@ -1,15 +1,17 @@
 ---
 intent: 001-assisted-dyestuff-weighing-station
 phase: inception
-status: in-progress
+status: approved
 created: 2026-12-21T06:28:18Z
-updated: 2026-12-21T07:13:12Z
+updated: 2026-12-21T07:48:30Z
 ---
 
 # Requirements: Assisted Dyestuff Weighing Station
 
 > **Intent approved at Checkpoint 1 — 2026-12-21T06:40:45Z.**
-> This document now carries the elaborated Requirements. It awaits **Checkpoint 2**.
+> **Requirements approved at Checkpoint 2 — 2026-12-21T07:48:30Z** (`APPROVE REQUIREMENTS`).
+> FR-01…FR-35 and NFR-01…NFR-16 are the agreed basis for System Context, Units, Stories and Bolts.
+> Changes from here on are **scope changes** and must be logged in `inception-log.md`.
 
 ---
 

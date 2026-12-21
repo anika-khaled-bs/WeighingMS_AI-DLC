@@ -1,0 +1,90 @@
+---
+id: 033-009-weighing-session
+unit: 009-weighing-session
+intent: 001-assisted-dyestuff-weighing-station
+type: ddd-construction-bolt
+status: planned
+stories:
+  - 008-supervisor-override
+created: 2026-12-21T10:30:00Z
+started: null
+completed: null
+current_stage: null
+stages_completed: []
+
+requires_bolts: ["032-009-weighing-session", "021-006-operator-identity"]
+enables_bolts: []
+requires_units: []
+blocks: false
+
+wave: 4
+
+complexity:
+  avg_complexity: 2
+  avg_uncertainty: 1
+  max_dependencies: 2
+  testing_scope: 2
+---
+
+# Bolt: 033-009-weighing-session
+
+## Overview
+
+An out-of-tolerance reading confirmable only with supervisor credentials and a recorded reason, marked overridden everywhere it appears.
+
+**Unit**: `009-weighing-session` · **Wave 4** · 1 story
+
+## Objective
+
+Implement supervisor override of a tolerance failure.
+
+## Stories Included
+
+- **`008-supervisor-override`** — `009-weighing-session/stories/008-supervisor-override.md`
+
+## Bolt Type
+
+**Type**: DDD Construction Bolt
+**Definition**: `.specsmd/aidlc/templates/construction/bolt-types/ddd-construction-bolt.md`
+
+## Stages
+
+- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
+- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
+- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
+- [ ] **4. Implement** (required) → source code
+- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+
+⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
+
+## Dependencies
+
+### Requires
+
+- `032-009-weighing-session`
+- `021-006-operator-identity`
+
+### Enables
+
+- *None* — terminal bolt
+
+## Expected Outcome
+
+An out-of-tolerance reading confirmable only with supervisor credentials and a recorded reason, marked overridden everywhere it appears.
+
+## Test Expectations
+
+Override with supervisor credentials versus operator credentials; refusal with no reason; **a test that the summary and ticket both report overridden status**; a test that the override does not carry to the next component.
+
+## Success Criteria
+
+- [ ] All included stories implemented
+- [ ] Every acceptance criterion in those stories met
+- [ ] Tests passing
+- [ ] No floating-point arithmetic on any quantity (NFR-16)
+- [ ] No credential material or weight samples in any log
+- [ ] Code reviewed and approved
+
+## Notes
+
+**Security — an override is a deliberate, attributable exception to the core safety rule.** Its entire value is attributability: an override without a named approver and a reason is *worse* than none, because it creates a compliant-looking record of a non-compliant weighing. The flag must propagate to summary, ticket and MES posting; suppressing it anywhere is a correctness failure.
