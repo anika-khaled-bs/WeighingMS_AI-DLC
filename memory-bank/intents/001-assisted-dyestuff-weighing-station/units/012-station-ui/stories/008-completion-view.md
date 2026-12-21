@@ -2,7 +2,7 @@
 id: 008-completion-view
 unit: 012-station-ui
 intent: 001-assisted-dyestuff-weighing-station
-status: draft
+status: ready
 priority: must
 created: 2026-12-21T09:58:00Z
 assigned_bolt: null

@@ -2,7 +2,7 @@
 id: 003-tolerance-zone-evaluation
 unit: 001-weighing-kernel
 intent: 001-assisted-dyestuff-weighing-station
-status: draft
+status: ready
 priority: must
 created: 2026-12-21T09:58:00Z
 assigned_bolt: null

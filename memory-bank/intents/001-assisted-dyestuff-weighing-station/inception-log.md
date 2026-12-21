@@ -1,8 +1,8 @@
 ---
 intent: 001-assisted-dyestuff-weighing-station
 created: 2026-12-21T06:28:18Z
-completed: null
-status: in-progress
+completed: 2026-12-21T16:33:06Z
+status: complete
 ---
 
 # Inception Log: 001-assisted-dyestuff-weighing-station
@@ -23,8 +23,8 @@ status: in-progress
 | **UI/UX Analysis** | ✅ **accepted** — basis of the approved Units (Checkpoint 3, 2026-12-21) | `ui-analysis.md` |
 | **System Context** | ✅ **approved** (Checkpoint 3, 2026-12-21) | `system-context.md` |
 | **Units** | ✅ **approved** (Checkpoint 3, 2026-12-21) | `units.md` + `units/{UUU}-{unit-name}/unit-brief.md` ×12 |
-| **Stories** | 🟡 **62 created** — pending review (Workbook Step 11) | `units/{UUU}-{unit-name}/stories/{SSS}-*.md` ×62 + `memory-bank/story-index.md` |
-| **Bolt Plan** | 🟡 **45 bolts planned** — pending **Checkpoint 4** | `memory-bank/bolts/bolt-plan.md` + `memory-bank/bolts/{BBB}-{unit-name}/bolt.md` ×45 |
+| **Stories** | ✅ **approved** (Checkpoint 4, 2026-12-21) — 62 stories, all `ready` | `units/{UUU}-{unit-name}/stories/{SSS}-*.md` ×62 + `memory-bank/story-index.md` |
+| **Bolt Plan** | ✅ **approved** (Checkpoint 4, 2026-12-21) — 45 bolts | `memory-bank/bolts/bolt-plan.md` + `memory-bank/bolts/{BBB}-{unit-name}/bolt.md` ×45 |
 
 ## Summary
 
@@ -84,6 +84,7 @@ Numeric prefix is also the build order. FRs assigned to the unit owning the **ru
 | 2026-12-21 | NFR-02 (≤3 s batch selection) was **missing from the first story draft** and added after a mechanical coverage check | Found by scripting the FR/NFR sweep rather than reviewing by eye. Recorded because it shows the sweep earns its keep — a reviewer reading 62 files would plausibly have missed it | Yes |
 | 2026-12-21 | D-10 — bolts `034-007-batch-management` and `035-010-audit-and-traceability` **execute outside their unit's wave** | Story-level planning exposed an ordering constraint unit-level planning could not see: batch completion and traceability assembly both consume confirmed `WEIGHING_RECORD`s, which do not exist until bolt `030`. Only the *append* half of unit 010 is genuinely dependency-free. Recorded rather than quietly reordered — the unit graph in `units.md` stays correct at unit granularity; this refines it at story granularity | Yes |
 | 2026-12-21 | D-11 — three bolts ship as `status: blocked` rather than being built on an assumed answer | `018` (scanner degradation), `032` (surplus + A-08) and `040` (login screen, transitively). Marking them blocked makes the Construction Agent skip them as next-executable, enforcing Lab Rule 2 mechanically instead of relying on the implementer remembering | Yes |
+| 2026-12-21 | **CHECKPOINT 4 PASSED — Bolt Plan approved, INCEPTION COMPLETE** (`APPROVE BOLT PLAN`, 2026-12-21T16:33:06Z) | Human validation of the 45-bolt plan: every bolt carries an id, unit, stories, dependencies, type, expected outcome and test expectations as Step 12 requires; all 62 stories are assigned to exactly one bolt; bolt types follow each unit's `default_bolt_type` (30 DDD for domain-heavy backend work, 15 Simple for dummies, scanner, ticketing and UI); and the sequence is mechanically verified to contain no cycles and no forward dependencies, so it executes strictly top to bottom and can produce the complete working application. Also approves the 62 stories, promoted `draft` → `ready` | **Yes** |
 
 ## Scope Changes
 
@@ -130,8 +131,9 @@ Numeric prefix is also the build order. FRs assigned to the unit owning the **ru
 6. ~~**Checkpoint 3** — validate Units~~ ✅ **APPROVED 2026-12-21T09:45:39Z**
 7. ~~Stories (Workbook Step 11)~~ ✅ **62 stories, one file each, 35/35 FR coverage, complete UI/UX mapping — `story-index.md`**
 8. ~~Bolt Plan (Workbook Step 12)~~ ✅ **45 bolts (30 DDD, 15 Simple), 62/62 stories assigned, no cycles, validated mechanically — `memory-bank/bolts/bolt-plan.md`**
-9. **→ NEXT:** **CHECKPOINT 4 — INCEPTION COMPLETE.** Validate the Bolt Plan (`APPROVE BOLT PLAN`)
-10. Then: Part C Construction (Steps 13–35). First executable bolt is **`001-001-weighing-kernel`** — the `Quantity` type, because NFR-16 is inherited by everything after it
+9. ~~**Checkpoint 4** — validate the Bolt Plan~~ ✅ **APPROVED 2026-12-21T16:33:06Z — INCEPTION COMPLETE**
+10. **→ NEXT:** **Part C Construction**, Workbook Step 13 — list the bolts via the Construction Agent, then Step 14 starts the first one
+11. First executable bolt is **`001-001-weighing-kernel`** — the `Quantity` type. Sequenced first because NFR-16 is inherited by every bolt after it, and getting the quantity representation wrong is the one mistake that cannot be fixed cheaply later
 
 ### Blocked before Construction reaches them
 

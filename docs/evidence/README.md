@@ -32,7 +32,9 @@ folder; the three folder-style submissions have their own subfolder.
 | 10 | `STEP-10-unit-map.png` | 🟡 | Preview of `units.md` — the Mermaid dependency graph, colour-coded by wave |
 | 10 | `STEP-10-GATE-APPROVED.png` | ⬜ | The `APPROVE UNITS` exchange — Checkpoint 3 passed 2026-12-21T09:45:39Z |
 | 11 | `STEP-11-stories.png` | 🟡 | Preview of `memory-bank/story-index.md` — *Stories by Unit* table (62 total) or the *UI/UX coverage* mapping |
-| 12 | `STEP-12-bolt-plan.png` | ⬜ | Bolt plan output |
+| 11 | `STEP-11-GATE-APPROVED.png` | ⬜ | Covered by the Checkpoint 4 exchange — stories were approved with the bolt plan |
+| 12 | `STEP-12-bolt-plan.png` | 🟡 | Preview of `memory-bank/bolts/bolt-plan.md` — *The 45 bolts* table, or the *Execution waves* section |
+| 12 | `STEP-12-INCEPTION-COMPLETE.png` | 🟡 | Preview of `inception-log.md` — the *Artifacts Created* table, now all ✅, plus `status: complete` in the frontmatter |
 
 ### `STEP-08-ui-analysis/`
 

@@ -1,5 +1,11 @@
 # WeighingMS Bolt Plan
 
+> **Bolt Plan approved at Checkpoint 4 — 2026-12-21T16:33:06Z** (`APPROVE BOLT PLAN`).
+> **Inception is complete.** The 45 bolts, their sequence, types and dependencies are the agreed basis for
+> Construction. Bolts may still be **replanned during Construction** as implementation reveals what planning
+> could not — that is expected and permitted, but each replan is logged in the unit's `construction-log.md`
+> rather than edited in silently.
+
 Created at Workbook Step 12 from the 62 stories approved at Step 11, grouped into **45 executable bolts**.
 The numeric prefix of every bolt id **is its execution order** — bolt `001` first, bolt `045` last.
 
