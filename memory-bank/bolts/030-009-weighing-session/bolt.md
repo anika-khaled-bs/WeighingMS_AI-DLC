@@ -3,23 +3,43 @@ id: 030-009-weighing-session
 unit: 009-weighing-session
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 003-confirm-within-tolerance
   - 004-record-confirmed-weighing
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T21:00:00Z'
+completed: '2026-12-22T11:02:24Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["029-009-weighing-session", "002-001-weighing-kernel", "028-008-recipe-and-materials", "015-004-scale-integration", "016-004-scale-integration", "008-010-audit-and-traceability", "021-006-operator-identity"]
-enables_bolts: ["031-009-weighing-session", "032-009-weighing-session", "035-010-audit-and-traceability", "043-012-station-ui"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T21:10:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T21:10:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T21:00:00Z'
+    artifact: adr-7-immutable-records-and-corrections.md
+  - name: implement
+    completed: '2026-12-22T21:05:00Z'
+    artifact: packages/api/src/session/, packages/api/src/traceability/
+requires_bolts:
+  - 029-009-weighing-session
+  - 002-001-weighing-kernel
+  - 028-008-recipe-and-materials
+  - 015-004-scale-integration
+  - 016-004-scale-integration
+  - 008-010-audit-and-traceability
+  - 021-006-operator-identity
+enables_bolts:
+  - 031-009-weighing-session
+  - 032-009-weighing-session
+  - 035-010-audit-and-traceability
+  - 043-012-station-ui
 requires_units: []
 blocks: false
-
 wave: 4
-
 complexity:
   avg_complexity: 3
   avg_uncertainty: 1
@@ -51,11 +71,11 @@ Confirmation accepted only in the `ok` zone with every precondition met, and a `
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (**expected**) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → adr-7-immutable-records-and-corrections.md
+- ✅ **4. Implement** → `packages/api/src/session/`, `traceability/`
+- ✅ **5. Test** → 262 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

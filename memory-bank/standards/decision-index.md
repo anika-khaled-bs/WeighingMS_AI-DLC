@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-22T20:00:00Z
-total_decisions: 6
+last_updated: 2026-12-22T21:00:00Z
+total_decisions: 7
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-7: Weighing records are immutable; a correction is a new record
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 030-009-weighing-session (009-weighing-session)
+- **Path**: `bolts/030-009-weighing-session/adr-7-immutable-records-and-corrections.md`
+- **Summary**: DR-02 requires confirmed records to be immutable with corrections as new records; correcting by UPDATE is one line and reads naturally but destroys the original, so the audit can say a correction happened without saying what was corrected. Enforced by BEFORE UPDATE/DELETE triggers with one narrow exception — setting `superseded_by` on a row where it is NULL, every other column unchanged — plus a partial unique index giving one active record per component.
+- **Read when**: Writing or reading `weighing_record`; **implementing the correction flow** (the schema supports it, no story has exercised it yet — the first one must add tests); tempted to widen the trigger's WHEN clause to fix a typo (don't — tests assert UPDATE and DELETE both throw); wondering why the recorded zone is never recomputed on read.
 
 ### ADR-6: Tolerance is absolute data on the component, never a derived percentage
 

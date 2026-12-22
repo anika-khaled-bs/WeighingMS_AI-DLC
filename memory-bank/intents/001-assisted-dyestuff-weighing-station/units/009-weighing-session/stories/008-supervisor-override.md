@@ -2,11 +2,11 @@
 id: 008-supervisor-override
 unit: 009-weighing-session
 intent: 001-assisted-dyestuff-weighing-station
-status: ready
+status: complete
 priority: should
-created: 2026-12-21T09:58:00Z
+created: '2026-12-21T09:58:00Z'
 assigned_bolt: null
-implemented: false
+implemented: true
 ---
 
 # Story: 008-supervisor-override

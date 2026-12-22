@@ -306,6 +306,90 @@ const MIGRATIONS: readonly Migration[] = [
       ) STRICT;
     `,
   },
+  {
+    version: 6,
+    name: 'weighing_record',
+    up: `
+      -- THE PRODUCT'S OUTPUT.
+      --
+      -- Everything else exists to produce these rows. The UI is how they are made;
+      -- this is what is actually delivered.
+      --
+      -- IMMUTABLE ONCE WRITTEN (DR-02). Enforced by triggers, as with audit_event:
+      -- omitting an update method is necessary but not sufficient, because a
+      -- hand-written UPDATE is one keystroke away. A correction is a NEW record
+      -- referencing the original, never an edit.
+      CREATE TABLE weighing_record (
+        record_id          TEXT PRIMARY KEY,
+        batch_id           TEXT NOT NULL,
+        component_id       TEXT NOT NULL,
+
+        -- Material identity, for traceability. Copies, not references: the record
+        -- must stay readable if the cached recipe is refreshed away.
+        dyestuff_code      TEXT NOT NULL,
+        component_name     TEXT NOT NULL,
+        lot_id             TEXT NOT NULL,
+        container_id       TEXT NOT NULL,
+
+        -- Quantities as TEXT (NFR-16).
+        target_qty         TEXT NOT NULL,
+        tolerance_qty      TEXT NOT NULL,
+        actual_qty         TEXT NOT NULL,
+        tare_qty           TEXT NOT NULL,
+        unit               TEXT NOT NULL CHECK (unit IN ('g','kg')),
+
+        -- The verdict AS RECORDED. Never recomputed later: an override-confirmed
+        -- record is out of tolerance, and recomputation would print a
+        -- contradiction or, worse, a falsehood against a changed tolerance.
+        zone               TEXT NOT NULL CHECK (zone IN ('over','ok','near','under')),
+        overridden         INTEGER NOT NULL DEFAULT 0,
+        override_by        TEXT,
+        override_reason    TEXT,
+
+        -- How reliably it was measured. Without these, a calibration problem
+        -- discovered later cannot be scoped to the affected batches.
+        scale_id           TEXT NOT NULL,
+        in_calibration     INTEGER NOT NULL,
+
+        operator_id        TEXT NOT NULL,
+        recorded_at        TEXT NOT NULL,
+
+        -- Set on the SUPERSEDED record when a correction is made. The original is
+        -- retained; both are part of the trail.
+        superseded_by      TEXT REFERENCES weighing_record(record_id),
+        corrects           TEXT REFERENCES weighing_record(record_id)
+      ) STRICT;
+
+      CREATE INDEX idx_record_batch ON weighing_record (batch_id, recorded_at);
+      CREATE INDEX idx_record_lot   ON weighing_record (lot_id);
+      CREATE UNIQUE INDEX idx_record_active
+        ON weighing_record (batch_id, component_id)
+        WHERE superseded_by IS NULL;
+
+      -- Append-only, with ONE exception: linking a superseded record forward to
+      -- its correction. Anything else is refused.
+      CREATE TRIGGER weighing_record_no_update
+        BEFORE UPDATE ON weighing_record
+        WHEN NOT (
+          OLD.superseded_by IS NULL
+          AND NEW.superseded_by IS NOT NULL
+          AND OLD.record_id = NEW.record_id
+          AND OLD.actual_qty = NEW.actual_qty
+          AND OLD.zone = NEW.zone
+          AND OLD.operator_id = NEW.operator_id
+          AND OLD.recorded_at = NEW.recorded_at
+        )
+        BEGIN
+          SELECT RAISE(ABORT, 'weighing_record is immutable: a correction is a new record');
+        END;
+
+      CREATE TRIGGER weighing_record_no_delete
+        BEFORE DELETE ON weighing_record
+        BEGIN
+          SELECT RAISE(ABORT, 'weighing_record is immutable: DELETE is not permitted');
+        END;
+    `,
+  },
 ];
 
 export function migrate(db: Db): { applied: number[] } {

@@ -3,23 +3,37 @@ id: 029-009-weighing-session
 unit: 009-weighing-session
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-display-target
   - 002-display-still-to-weigh
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T21:00:00Z'
+completed: '2026-12-22T11:02:24Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["025-008-recipe-and-materials", "013-004-scale-integration", "003-001-weighing-kernel"]
-enables_bolts: ["030-009-weighing-session", "043-012-station-ui"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T21:10:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T21:10:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T21:00:00Z'
+    artifact: none
+  - name: implement
+    completed: '2026-12-22T21:05:00Z'
+    artifact: packages/api/src/session/, packages/api/src/traceability/
+requires_bolts:
+  - 025-008-recipe-and-materials
+  - 013-004-scale-integration
+  - 003-001-weighing-kernel
+enables_bolts:
+  - 030-009-weighing-session
+  - 043-012-station-ui
 requires_units: []
 blocks: false
-
 wave: 4
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,11 +65,11 @@ Model the weighing session aggregate and project the target and still-to-weigh c
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (**expected**) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → none
+- ✅ **4. Implement** → `packages/api/src/session/`, `traceability/`
+- ✅ **5. Test** → 262 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
