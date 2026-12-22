@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-22T18:10:00Z
-total_decisions: 4
+last_updated: 2026-12-22T19:00:00Z
+total_decisions: 5
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-5: Local-only authentication with scrypt, and one-shot supervisor step-up
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 019-006-operator-identity (006-operator-identity)
+- **Path**: `bolts/019-006-operator-identity/adr-5-local-authentication-and-kdf.md`
+- **Summary**: NFR-03 requires offline weighing so no external identity provider can be in the login path, and D-05's badge + PIN introduces a very low-entropy secret — a six-digit PIN is one of a million, with no password policy available because entry must work with gloves. scrypt at N=2^16 in Node's standard library (chosen over argon2id to avoid a native build dependency on a single-node station), with constant-time comparison, a decoy KDF run on unknown badges to close the timing oracle, and supervisor step-up as a one-shot grant that stores no elevated state.
+- **Read when**: Touching login, sessions, PINs or supervisor override; **tempted to lower the scrypt cost to speed up login** — that cost is the only defence a six-digit PIN has, and a test asserts the floor; adding a privileged action (register it in `authorisation.ts`, which fails closed); wondering why self-authorised overrides are flagged rather than blocked; considering an elevated session after step-up (don't — a supervisor who walks away leaves an elevated terminal).
 
 ### ADR-4: Server-sent events for the live weight stream
 

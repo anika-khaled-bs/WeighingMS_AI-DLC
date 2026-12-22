@@ -204,6 +204,62 @@ const MIGRATIONS: readonly Migration[] = [
       CREATE INDEX idx_sync_batch   ON sync_entry (batch_id, seq);
     `,
   },
+  {
+    version: 4,
+    name: 'identity',
+    up: `
+      -- Operators and their credentials. WeighingMS-MASTERED.
+      --
+      -- NFR-03 requires a full batch to be weighable offline, so authentication
+      -- MUST be local. No cloud identity provider can satisfy AC-09.
+      CREATE TABLE operator (
+        operator_id   TEXT PRIMARY KEY,
+        display_name  TEXT NOT NULL,
+        role          TEXT NOT NULL CHECK (role IN ('operator','supervisor')),
+        badge_id      TEXT NOT NULL UNIQUE,
+        enabled       INTEGER NOT NULL DEFAULT 1,
+        created_at    TEXT NOT NULL
+      ) STRICT;
+
+      -- SECURITY: the PIN is stored ONLY as a salted scrypt hash.
+      --
+      -- A PIN has very low entropy, so the KDF cost parameter is the only thing
+      -- between a stolen database and every operator's PIN. See ADR-5.
+      CREATE TABLE credential (
+        operator_id   TEXT PRIMARY KEY REFERENCES operator(operator_id) ON DELETE CASCADE,
+        kdf           TEXT NOT NULL,
+        salt          TEXT NOT NULL,
+        hash          TEXT NOT NULL,
+        params        TEXT NOT NULL,
+        updated_at    TEXT NOT NULL
+      ) STRICT;
+
+      -- Sessions persist so an interrupted batch can resume (NFR-06). Without
+      -- this, resume would attribute the work to nobody.
+      CREATE TABLE session (
+        session_id      TEXT PRIMARY KEY,
+        operator_id     TEXT NOT NULL REFERENCES operator(operator_id),
+        started_at      TEXT NOT NULL,
+        last_active_at  TEXT NOT NULL,
+        ended_at        TEXT,
+        end_reason      TEXT
+      ) STRICT;
+
+      CREATE INDEX idx_session_active ON session (ended_at, last_active_at);
+
+      -- Failed attempts, for rate limiting. Keyed on badge rather than operator
+      -- so an unknown badge is throttled too — otherwise the lockout itself
+      -- becomes a badge oracle.
+      CREATE TABLE login_attempt (
+        seq           INTEGER PRIMARY KEY AUTOINCREMENT,
+        badge_hash    TEXT NOT NULL,
+        attempted_at  TEXT NOT NULL,
+        succeeded     INTEGER NOT NULL
+      ) STRICT;
+
+      CREATE INDEX idx_login_attempt ON login_attempt (badge_hash, attempted_at);
+    `,
+  },
 ];
 
 export function migrate(db: Db): { applied: number[] } {
