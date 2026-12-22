@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerOrgatexRoutes } from './orgatex/routes.js';
+import { registerScaleRoutes, resetScales } from './scale/routes.js';
 import { reload } from './scenario/store.js';
 
 /**
@@ -21,10 +22,12 @@ export function buildApp(options: { logger?: boolean } = {}): FastifyInstance {
   /** Reset the scenario. Repeatable demos depend on it. */
   app.post('/api/scenario/reload', () => {
     reload();
+    resetScales();
     return { reloaded: true };
   });
 
   registerOrgatexRoutes(app);
+  registerScaleRoutes(app);
 
   return app;
 }

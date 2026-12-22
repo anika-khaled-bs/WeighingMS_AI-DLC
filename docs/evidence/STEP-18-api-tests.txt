@@ -168,3 +168,53 @@ $ curl http://localhost:4001/api/batches/B-24187/consumption
 }
 
 --> stored exactly once, and actualQty retains its exact decimal.
+
+================================================================
+Dummy Scale — Workbook Step 16
+================================================================
+$ curl http://localhost:4001/api/scales
+{
+    "scales": [
+        {
+            "scaleId": "SCALE-3KG",
+            "label": "3 kg precision",
+            "capacityQty": "3000",
+            "resolutionQty": "0.1",
+            "unit": "g"
+        },
+        {
+            "scaleId": "SCALE-32KG",
+            "label": "32 kg floor",
+            "capacityQty": "32.000",
+            "resolutionQty": "0.001",
+            "unit": "kg"
+        }
+    ]
+}
+
+$ curl http://localhost:4001/api/scales/SCALE-3KG/status
+{
+    "scaleId": "SCALE-3KG",
+    "label": "3 kg precision",
+    "capacityQty": "3000",
+    "resolutionQty": "0.1",
+    "unit": "g",
+    "connected": true,
+    "inCalibration": true,
+    "stable": false,
+    "overRange": false
+}
+
+----------------------------------------------------------------
+SSE weight stream — IR-10 requires >= 10 samples/second.
+NFR-01 caps displayed lag at 200 ms; at 10 Hz the sampling
+interval alone is 100 ms, which is why this is SSE not polling.
+----------------------------------------------------------------
+$ curl -N --max-time 2 .../api/scales/SCALE-3KG/stream
+samples received in 2s: 39  (= 19 Hz)
+
+first and last sample of the pour ramp:
+data: {"scaleId":"SCALE-3KG","netQty":"5.2","grossQty":"5.2","tareQty":"0.0","unit":"g","stable":false,"timestamp":1797924982989,"inCalibration":true,"connected":true,"overRange":false}
+data: {"scaleId":"SCALE-3KG","netQty":"83.8","grossQty":"83.8","tareQty":"0.0","unit":"g","stable":false,"timestamp":1797924984923,"inCalibration":true,"connected":true,"overRange":false}
+
+--> decelerating ramp, monotonic timestamps, quantities as strings.

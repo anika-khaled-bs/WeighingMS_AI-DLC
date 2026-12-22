@@ -3,22 +3,27 @@ id: 005-002-dummy-integrations
 unit: 002-dummy-integrations
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 002-dummy-scale-api
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T13:20:00Z'
+completed: '2026-12-22T07:37:05Z'
 current_stage: null
-stages_completed: []
-
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T13:20:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T13:35:00Z'
+    artifact: implementation-walkthrough.md
 requires_bolts: []
-enables_bolts: ["007-002-dummy-integrations", "013-004-scale-integration"]
+enables_bolts:
+  - 007-002-dummy-integrations
+  - 013-004-scale-integration
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 1
   avg_uncertainty: 1
@@ -49,9 +54,9 @@ Build the Dummy Scale: a believable pour ramp at ≥10 Hz with stability reporti
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md`
+- ✅ **2. Implement** → `src/scale/` + `implementation-walkthrough.md`
+- ✅ **3. Test** → 42 passing + `test-walkthrough.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
