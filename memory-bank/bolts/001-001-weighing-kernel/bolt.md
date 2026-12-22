@@ -3,23 +3,37 @@ id: 001-001-weighing-kernel
 unit: 001-weighing-kernel
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-exact-decimal-quantity
   - 002-unit-and-precision
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-21T16:37:35Z'
+completed: '2026-12-22T05:33:48Z'
 current_stage: null
-stages_completed: []
-
+stages_completed:
+  - name: model
+    completed: '2026-12-21T16:46:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-21T16:52:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-21T17:02:00Z'
+    artifact: adr-1-quantity-brand-by-wrapper.md, adr-2-scoped-decimal-configuration.md
+  - name: implement
+    completed: '2026-12-21T17:18:00Z'
+    artifact: packages/shared/src/
+  - name: test
+    completed: '2026-12-21T17:35:00Z'
+    artifact: ddd-03-test-report.md
 requires_bolts: []
-enables_bolts: ["002-001-weighing-kernel", "009-003-orgatex-integration"]
+enables_bolts:
+  - 002-001-weighing-kernel
+  - 009-003-orgatex-integration
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,11 +65,11 @@ Establish the `Quantity` value type that every weight in the product passes thro
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (**expected**) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** (required) → `ddd-01-domain-model.md` — *approved at Checkpoint 5, 2026-12-21T16:46:00Z*
+- ✅ **2. Technical Design** (required) → `ddd-02-technical-design.md` — *approved 2026-12-21T16:52:00Z*
+- ✅ **3. ADR Analysis** → `adr-1-quantity-brand-by-wrapper.md`, `adr-2-scoped-decimal-configuration.md` — *approved 2026-12-21T17:02:00Z*
+- ✅ **4. Implement** (required) → `packages/shared/src/` — *2026-12-21T17:18:00Z*
+- ✅ **5. Test** (required) → `quantity.test.ts` (72 passing) + `ddd-03-test-report.md` — *2026-12-21T17:35:00Z*
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

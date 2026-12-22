@@ -47,16 +47,41 @@ Quantities (`target_qty`, `actual_qty`, tare, tolerance bounds, surplus, capacit
 if (actualWeight >= target - tolerance) { ... }
 
 // RIGHT
-if (actual.gte(toleranceMin) && actual.lte(toleranceMax)) { ... }
+if (greaterThanOrEqual(actual, toleranceMin) && lessThanOrEqual(actual, toleranceMax)) { ... }
 ```
 
-A branded type makes the prohibition structural rather than advisory:
+`Quantity` is an **opaque wrapper** over `Decimal`, exported from `@weighingms/shared`. The underlying
+decimal is held behind a non-exported symbol and is unreachable from outside the module:
 
 ```ts
-type Quantity = Decimal & { readonly __brand: 'Quantity' };
+import { quantity, add, compare, format, type Quantity } from '@weighingms/shared';
+
+const target: Quantity<'g'> = quantity('94.0', 'g');   // from a decimal STRING, never a number
 ```
 
-A raw `number` cannot satisfy `Quantity`, so the compiler rejects the mistake before the linter sees it. Comparisons use `.lte` / `.gte` / `.cmp`; never `<`, `>`, or `===`.
+A raw `number` cannot satisfy `Quantity`, so the compiler rejects the mistake before the linter sees it.
+`Quantity<U>` is generic over its unit, so mixing `g` and `kg` **fails to compile** rather than failing at
+runtime. Comparisons use the module's `compare` / `lessThanOrEqual` / `greaterThanOrEqual`; never `<`, `>`,
+or `===` — `===` on two wrappers compares object identity, not value.
+
+> **Amended 2026-12-21 by [ADR-1](../bolts/001-001-weighing-kernel/adr-1-quantity-brand-by-wrapper.md).**
+> This section previously specified a branded *intersection*:
+> `type Quantity = Decimal & { readonly __brand: 'Quantity' }`.
+>
+> That form inherits **every** `Decimal` method, including `toNumber`, `round` and `toFixed` — a one-call
+> exit from NFR-16 available on every quantity in the product, which `no-restricted-syntax` cannot catch
+> because `.toNumber()` is an ordinary method call. The intersection defends the harmless direction
+> (`number` → `Quantity`) while leaving the dangerous one (`Quantity` → `number`) open.
+>
+> The wrapper has **no `toNumber` and no rounding method except display-only `format`**. It is less
+> ergonomic at every call site; that cost is accepted and is not a defect to be "simplified" away. Read the
+> ADR before proposing a change here.
+
+**There is no `toNumber`.** An integration genuinely needing a raw number converts at *its own* boundary from
+the output of `format`. Use `toDecimalString` for storage and transport — full precision, no rounding.
+
+**Rounding happens in exactly one place: `format`.** A value rounded anywhere else can cross a tolerance
+boundary and change a verdict, so tolerance evaluation always runs on the unrounded value.
 
 **Non-quantities are ordinary numbers** — array indices, component sequence, counts, pixel values, sampling intervals. The rule applies to things measured in grams and kilograms, not to everything numeric.
 

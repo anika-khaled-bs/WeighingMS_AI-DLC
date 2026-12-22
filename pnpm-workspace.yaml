@@ -1,0 +1,6 @@
+packages:
+  - 'packages/*'
+# esbuild is vitest's bundler. Its postinstall fetches the platform binary; without
+# it vitest cannot run. Approved deliberately rather than left as a prompt.
+allowBuilds:
+  esbuild: true
