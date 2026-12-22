@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '@weighingms/dummies/app';
 import type { FastifyInstance } from 'fastify';
@@ -257,9 +257,19 @@ describe('parsing — the adapter rejects what it cannot trust', () => {
 });
 
 describe('IR-07 — all MES access is confined to the adapter', () => {
-  it('has no OrgaTEX client or URL outside packages/api/src/adapters/orgatex', () => {
+  it('makes no outbound HTTP call outside packages/api/src/adapters', () => {
     // The architectural test. Without it, IR-07 is a convention that erodes the
     // first time someone needs "just one call" from a service.
+    //
+    // The check is on `fetch(`, which is the actual property: outbound HTTP to an
+    // external system. An earlier version also grepped for the string
+    // `/api/batches`, which produced a FALSE POSITIVE as soon as the station
+    // gained routes of its own — `app.post('/api/batches/:id/select')` is an
+    // INBOUND route this service serves, not an outbound call to OrgaTEX.
+    //
+    // Narrowed rather than allow-listed: adding `server/station.ts` to an
+    // exemption list would have made the guard pass while weakening what it
+    // asserts.
     const root = join(import.meta.dirname, '..');
     const offenders: string[] = [];
 
@@ -271,10 +281,37 @@ describe('IR-07 — all MES access is confined to the adapter', () => {
           continue;
         }
         if (!entry.endsWith('.ts') || entry.endsWith('.test.ts')) continue;
-        if (full.includes(join('adapters', 'orgatex'))) continue;
+        if (full.includes(`${sep}adapters${sep}`)) continue;
 
-        const source = readFileSync(full, 'utf8');
-        if (/\bfetch\s*\(/.test(source) || /\/api\/batches/.test(source)) {
+        if (/\bfetch\s*\(/.test(readFileSync(full, 'utf8'))) {
+          offenders.push(full.slice(root.length + 1));
+        }
+      }
+    };
+    walk(root);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps the OrgaTEX base URL inside the adapter', () => {
+    // The composition root may CONSTRUCT the adapter — that is its job — but no
+    // service may hold a device URL.
+    const root = join(import.meta.dirname, '..');
+    const offenders: string[] = [];
+
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) {
+          walk(full);
+          continue;
+        }
+        if (!entry.endsWith('.ts') || entry.endsWith('.test.ts')) continue;
+        if (full.includes(`${sep}adapters${sep}`)) continue;
+        if (full.endsWith(`server${sep}station.ts`)) continue; // composition root
+        if (full.endsWith(`server${sep}index.ts`)) continue; // reads configuration
+
+        if (/https?:\/\//.test(readFileSync(full, 'utf8'))) {
           offenders.push(full.slice(root.length + 1));
         }
       }

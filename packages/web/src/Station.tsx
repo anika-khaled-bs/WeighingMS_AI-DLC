@@ -132,7 +132,7 @@ export function Station(): React.JSX.Element {
           />
         ) : completed !== null ? (
           <Completion result={completed} onNextBatch={() => void onNextBatch()} />
-        ) : (active?.context ?? null) === null ? (
+        ) : active === null || active.context === null ? (
           <BatchQueue onSelected={() => void refreshActive()} />
         ) : (
           <Weigh
