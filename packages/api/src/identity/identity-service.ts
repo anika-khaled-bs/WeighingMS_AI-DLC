@@ -48,10 +48,24 @@ export interface Session {
  */
 export type LoginResult =
   | { readonly ok: true; readonly session: Session }
-  | { readonly ok: false; readonly reason: 'REFUSED' | 'RATE_LIMITED' };
+  | {
+      readonly ok: false;
+      readonly reason: 'REFUSED' | 'RATE_LIMITED' | 'FALLBACK_NOT_AVAILABLE';
+    };
+
+/** How the operator identified themselves. Recorded on every session. */
+export type LoginMethod = 'badge+pin' | 'manual+pin';
 
 /** Failed attempts within the window before a badge is throttled. */
 const MAX_FAILED_ATTEMPTS = 5;
+/**
+ * The manual path is throttled harder.
+ *
+ * It is one factor rather than two, so the same number of guesses buys an
+ * attacker more. Three attempts is enough for a mistyped PIN and not enough for
+ * a search.
+ */
+const MAX_FAILED_ATTEMPTS_MANUAL = 3;
 const RATE_LIMIT_WINDOW_MS = 5 * 60_000;
 /** Sessions end automatically after this long without activity (NFR-12). */
 const DEFAULT_IDLE_TIMEOUT_MS = 15 * 60_000;
@@ -90,6 +104,27 @@ export interface IdentityService {
   }): Promise<Operator>;
 
   login(badgeId: string, pin: string, now?: number): Promise<LoginResult>;
+
+  /**
+   * Degraded login for a dead scanner — D-12, ADR-8.
+   *
+   * ⚠️  **WEAKER THAN BADGE + PIN, AND DELIBERATELY SO.**
+   *
+   * Badge + PIN is two factors: something held and something known. A typed
+   * operator id is neither secret nor held — it is printed on rosters and known
+   * to colleagues — so this path is effectively **one factor**.
+   *
+   * It exists because a peripheral failure that halts production fails NFR-05.
+   * The trade is bounded three ways: it is refused unless the scanner is actually
+   * unavailable, it is rate-limited harder, and every use is audited distinctly
+   * so an auditor can see which logins took the degraded path.
+   */
+  loginWithOperatorId(
+    operatorId: string,
+    pin: string,
+    scannerAvailable: boolean,
+    now?: number,
+  ): Promise<LoginResult>;
   logout(sessionId: string, reason?: string): void;
   /** The active session, if any, after applying the idle timeout. */
   currentSession(now?: number): Session | undefined;
@@ -209,6 +244,35 @@ export function createIdentityService(
     return (await verifyPin(pin, stored)) ? row : undefined;
   }
 
+  /**
+   * Verify by operator id rather than badge.
+   *
+   * Same timing discipline as `verify`: an unknown operator id must cost the same
+   * as a known one, or the response time identifies valid operators.
+   */
+  async function verifyByOperatorId(
+    operatorId: string,
+    pin: string,
+  ): Promise<OperatorRow | undefined> {
+    const row = operatorById.get(operatorId);
+    if (row === undefined || row.enabled !== 1) {
+      await wasteTimeLikeVerification();
+      return undefined;
+    }
+    const cred = credentialFor.get(row.operator_id);
+    if (cred === undefined) {
+      await wasteTimeLikeVerification();
+      return undefined;
+    }
+    const stored: StoredCredential = {
+      kdf: 'scrypt',
+      salt: cred.salt,
+      hash: cred.hash,
+      params: JSON.parse(cred.params) as KdfParams,
+    };
+    return (await verifyPin(pin, stored)) ? row : undefined;
+  }
+
   return {
     async enrol(input) {
       const credential = await hashPin(input.pin, input.kdfParams);
@@ -281,6 +345,75 @@ export function createIdentityService(
         actorId: row.operator_id,
         actorRole: row.role,
         detail: { method: 'badge+pin' },
+      });
+
+      const created = activeSession.get();
+      if (created === undefined) throw new Error('session vanished after creation');
+      return { ok: true, session: toSession(created, row) };
+    },
+
+    async loginWithOperatorId(
+      operatorId: string,
+      pin: string,
+      scannerAvailable: boolean,
+      now = Date.now(),
+    ): Promise<LoginResult> {
+      // Gated on the scanner ACTUALLY being unavailable. Without this the manual
+      // path becomes the convenient default, badges become decorative, and the
+      // second factor is lost permanently rather than during an outage.
+      if (scannerAvailable) {
+        audit.append({
+          eventType: 'OPERATOR_LOGIN_FAILED',
+          detail: { outcome: 'fallback-refused', reason: 'scanner is available' },
+        });
+        return { ok: false, reason: 'FALLBACK_NOT_AVAILABLE' };
+      }
+
+      const digest = badgeDigest(`manual:${operatorId}`);
+      const windowStart = new Date(now - RATE_LIMIT_WINDOW_MS).toISOString();
+      const failures = recentFailures.get(digest, windowStart)?.n ?? 0;
+
+      if (failures >= MAX_FAILED_ATTEMPTS_MANUAL) {
+        audit.append({
+          eventType: 'OPERATOR_LOGIN_FAILED',
+          detail: { outcome: 'rate-limited', method: 'manual+pin' },
+        });
+        return { ok: false, reason: 'RATE_LIMITED' };
+      }
+
+      const row = await verifyByOperatorId(operatorId, pin);
+      const attemptedAt = new Date(now).toISOString();
+
+      if (row === undefined) {
+        recordAttempt.run(digest, attemptedAt, 0);
+        audit.append({
+          eventType: 'OPERATOR_LOGIN_FAILED',
+          detail: { outcome: 'refused', method: 'manual+pin' },
+        });
+        return { ok: false, reason: 'REFUSED' };
+      }
+
+      recordAttempt.run(digest, attemptedAt, 1);
+
+      const existing = activeSession.get();
+      if (existing !== undefined) {
+        endSession.run(attemptedAt, 'replaced-by-new-login', existing.session_id);
+      }
+
+      const sessionId = randomUUID();
+      insertSession.run(sessionId, row.operator_id, attemptedAt, attemptedAt);
+
+      // Audited DISTINCTLY. An auditor reviewing a batch must be able to see that
+      // this operator authenticated with one factor, not two.
+      audit.append({
+        eventType: 'OPERATOR_LOGIN',
+        actorId: row.operator_id,
+        actorRole: row.role,
+        detail: {
+          method: 'manual+pin',
+          degraded: true,
+          reason: 'scanner unavailable',
+        },
       });
 
       const created = activeSession.get();

@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-22T21:00:00Z
-total_decisions: 7
+last_updated: 2026-12-22T23:00:00Z
+total_decisions: 8
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-8: Manual credential entry when the scanner is unavailable
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 018-005-scanner-integration (005-scanner-integration)
+- **Path**: `bolts/018-005-scanner-integration/adr-8-manual-credential-fallback.md`
+- **Summary**: System Context graded scanner failure as soft while D-05 made login badge-scan + PIN, so a dead scanner locked out every operator and a cheap consumable could halt production, failing NFR-05. Manual operator-id entry with the PIN still required is permitted **only while the scanner is actually unavailable**, throttled at three attempts instead of five, and audited as `degraded: true` — because a typed operator id is an identifier, not a secret, so this path is **one factor, not two**.
+- **Read when**: Touching login, the login screen, or scanner health; **tempted to make manual entry always available** (don't — it becomes the default, badges become decorative, and the second factor is lost permanently rather than during an outage; a test asserts the gate); assessing the evidentiary weight of a batch (the audit distinguishes `badge+pin` from `manual+pin`); **open for FCI** — whether a faked scanner outage needs a process control.
 
 ### ADR-7: Weighing records are immutable; a correction is a new record
 

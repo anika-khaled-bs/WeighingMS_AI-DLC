@@ -3,22 +3,29 @@ id: 018-005-scanner-integration
 unit: 005-scanner-integration
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: blocked
+status: complete
 stories:
   - 003-scanner-unavailable
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T23:00:00Z'
+completed: '2026-12-22T11:53:59Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["017-005-scanner-integration", "007-002-dummy-integrations"]
-enables_bolts: ["039-012-station-ui", "040-012-station-ui"]
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T23:00:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T23:00:00Z'
+    artifact: implementation-walkthrough.md
+requires_bolts:
+  - 017-005-scanner-integration
+  - 007-002-dummy-integrations
+enables_bolts:
+  - 039-012-station-ui
+  - 040-012-station-ui
 requires_units: []
-blocks: true
-
+blocks: false
 wave: 2
-
 complexity:
   avg_complexity: 1
   avg_uncertainty: 3
@@ -49,9 +56,9 @@ Implement the agreed scanner-failure degradation policy.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md` (unblocked by D-12)
+- ✅ **2. Implement** → `src/scanner/scanner-service.ts`, `src/identity/`
+- ✅ **3. Test** → 306 passing + `test-walkthrough.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
