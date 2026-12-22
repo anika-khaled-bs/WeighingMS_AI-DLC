@@ -158,7 +158,7 @@ describe('isOverTolerance — independent of the surplus convention', () => {
   });
 });
 
-describe('surplus — the Step 24 open item', () => {
+describe('surplus — D-13, decided at Step 24', () => {
   const yellow = band(quantity('94.0', 'g'), quantity('0.5', 'g'));
   const overshoot = quantity('96.4', 'g');
 
@@ -170,9 +170,9 @@ describe('surplus — the Step 24 open item', () => {
     expect(toDecimalString(surplus(overshoot, yellow, 'above-target'))).toBe('2.4');
   });
 
-  it('currently defaults to the brief reading, pending Step 24', () => {
-    // PLACEHOLDER, not a decision. Where the brief and the prototype disagree the
-    // brief governs, which is the precedence settled at Checkpoint 2 for tare.
+  it('uses the brief reading by default (D-13)', () => {
+    // Decided, not defaulted. The alternative stays implemented and tested so the
+    // decision is reversible by changing one constant.
     expect(toDecimalString(surplus(overshoot, yellow))).toBe('1.9');
   });
 
@@ -183,10 +183,11 @@ describe('surplus — the Step 24 open item', () => {
     expect(toDecimalString(surplus(inside, yellow, 'above-target'))).toBe('0.2');
   });
 
-  it('is the case that distinguishes the two conventions', () => {
-    // A reading inside tolerance but above target. The brief reading says there is
-    // no surplus; the prototype reading says there is. This is the operator-visible
-    // consequence of the Step 24 decision.
+  it('is the case that decided D-13', () => {
+    // A reading comfortably INSIDE tolerance but above target. The prototype's
+    // reading would report a 0.4 g surplus on a perfectly acceptable weighing —
+    // noise on the operator's screen — and its surplus panel is static markup that
+    // never recalculates, so there is no evidence that was intended.
     const insideButAboveTarget = quantity('94.4', 'g');
     expect(toDecimalString(surplus(insideButAboveTarget, yellow, 'above-tolerance-max'))).toBe('0.0');
     expect(toDecimalString(surplus(insideButAboveTarget, yellow, 'above-target'))).toBe('0.4');

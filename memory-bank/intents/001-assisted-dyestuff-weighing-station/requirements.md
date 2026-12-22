@@ -1,9 +1,9 @@
 ---
 intent: 001-assisted-dyestuff-weighing-station
 phase: inception
-status: approved
-created: 2026-12-21T06:28:18Z
-updated: 2026-12-21T07:48:30Z
+status: complete
+created: '2026-12-21T06:28:18Z'
+updated: '2026-12-21T07:48:30Z'
 ---
 
 # Requirements: Assisted Dyestuff Weighing Station

@@ -104,25 +104,28 @@ export function remaining<U extends Unit>(
 /**
  * How the surplus figure is measured.
  *
- * ⚠️  **UNRESOLVED — a human decision due at Workbook Step 24.**
+ * **DECIDED at Workbook Step 24 (D-13): `above-tolerance-max`** — the brief's
+ * reading. Surplus is the amount above the *acceptable maximum*, not above target.
  *
- * The prototype computes `actual − target` (line 771). The brief §16 says the
- * surplus is the amount above the *tolerance maximum*, i.e. `actual − (target +
- * tolerance)`. For Yellow RGB at 96.4 g these give **2.4 g** and **1.9 g**.
+ * The prototype computes `actual − target` (line 771); brief §16 says above the
+ * tolerance maximum. For Yellow RGB at 96.4 g these give 2.4 g and **1.9 g**.
  *
- * Both are defensible and they are different numbers on the operator's screen.
- * FR-22 was left deliberately unspecified at Checkpoint 2 for exactly this reason,
- * and the choice is not an implementation detail to settle quietly.
+ * The decisive case is a reading *inside* tolerance but above target: at 94.4 g
+ * against 94.0 ± 0.5, the prototype's reading reports a 0.4 g surplus on a
+ * perfectly acceptable weighing. That is noise on the operator's screen, and the
+ * prototype's surplus panel is static markup that never recalculates — so there is
+ * no evidence it was intended.
+ *
+ * The alternative remains implemented and tested so the decision is reversible by
+ * changing one constant.
  */
 export type SurplusConvention = 'above-target' | 'above-tolerance-max';
 
 /**
- * The convention in force.
+ * The convention in force — **D-13, decided at Step 24**.
  *
- * Defaults to the **brief's** reading, because where the brief and the prototype
- * disagree the brief governs (settled at Checkpoint 2 for the tare question, and the
- * same precedence applies here). This is a PLACEHOLDER pending the Step 24 decision,
- * not a decision — changing it is a one-line edit by design.
+ * No longer a placeholder. Where the brief and the prototype disagree the brief
+ * governs, which is the same precedence settled at Checkpoint 2 for tare.
  */
 export const SURPLUS_CONVENTION: SurplusConvention = 'above-tolerance-max';
 

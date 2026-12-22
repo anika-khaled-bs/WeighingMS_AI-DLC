@@ -3,34 +3,34 @@ id: 032-009-weighing-session
 unit: 009-weighing-session
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: blocked
+status: complete
 stories:
   - 007-over-dose-response
-created: 2026-12-21T10:30:00Z
-started: 2026-12-22T21:00:00Z
-completed: null
-current_stage: test
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T21:00:00Z'
+completed: '2026-12-22T13:01:49Z'
+current_stage: null
 stages_completed:
   - name: model
-    completed: 2026-12-22T21:10:00Z
+    completed: '2026-12-22T21:10:00Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: 2026-12-22T21:10:00Z
+    completed: '2026-12-22T21:10:00Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: 2026-12-22T21:00:00Z
+    completed: '2026-12-22T21:00:00Z'
     artifact: none
   - name: implement
-    completed: 2026-12-22T21:05:00Z
+    completed: '2026-12-22T21:05:00Z'
     artifact: packages/api/src/session/, packages/api/src/traceability/
-
-requires_bolts: ["030-009-weighing-session", "003-001-weighing-kernel"]
-enables_bolts: ["033-009-weighing-session"]
+requires_bolts:
+  - 030-009-weighing-session
+  - 003-001-weighing-kernel
+enables_bolts:
+  - 033-009-weighing-session
 requires_units: []
-blocks: true
-
+blocks: false
 wave: 4
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 3
