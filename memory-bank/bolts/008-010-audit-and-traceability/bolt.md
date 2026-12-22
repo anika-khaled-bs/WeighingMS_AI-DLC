@@ -3,22 +3,34 @@ id: 008-010-audit-and-traceability
 unit: 010-audit-and-traceability
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-append-audit-events
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T16:10:00Z'
+completed: '2026-12-22T07:58:28Z'
 current_stage: null
-stages_completed: []
-
+stages_completed:
+  - name: model
+    completed: '2026-12-22T16:10:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T16:15:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T16:18:00Z'
+    artifact: none - append-only enforcement is specified by DR-02, not chosen here
+  - name: implement
+    completed: '2026-12-22T16:22:00Z'
+    artifact: packages/api/src/audit/, packages/api/src/db/
 requires_bolts: []
-enables_bolts: ["019-006-operator-identity", "030-009-weighing-session", "035-010-audit-and-traceability"]
+enables_bolts:
+  - 019-006-operator-identity
+  - 030-009-weighing-session
+  - 035-010-audit-and-traceability
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -49,11 +61,11 @@ Build the append-only audit trail with a closed event-type enumeration.
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (**expected**) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → **skipped**: DR-02 already specifies append-only; the trigger is the mechanism, not a decision
+- ✅ **4. Implement** → `packages/api/src/audit/`, `packages/api/src/db/`
+- ✅ **5. Test** → 33 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

@@ -3,4 +3,7 @@ packages:
 # esbuild is vitest's bundler. Its postinstall fetches the platform binary; without
 # it vitest cannot run. Approved deliberately rather than left as a prompt.
 allowBuilds:
+  # better-sqlite3 is a native addon; its postinstall compiles or fetches the
+  # binding. Without it the database cannot open at all.
+  better-sqlite3: true
   esbuild: true
