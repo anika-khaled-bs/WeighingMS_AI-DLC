@@ -4,9 +4,9 @@ intent: 001-assisted-dyestuff-weighing-station
 unit_type: backend
 default_bolt_type: simple-construction-bolt
 phase: inception
-status: approved
-created: 2026-12-21T08:58:00Z
-updated: 2026-12-21T10:05:00Z
+status: complete
+created: '2026-12-21T08:58:00Z'
+updated: '2026-12-21T10:05:00Z'
 ---
 
 # Unit Brief: Dummy Integrations

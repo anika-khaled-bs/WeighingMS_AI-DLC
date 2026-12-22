@@ -1,7 +1,9 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerOrgatexRoutes } from './orgatex/routes.js';
-import { registerScaleRoutes, resetScales } from './scale/routes.js';
-import { reload } from './scenario/store.js';
+import { registerScaleRoutes } from './scale/routes.js';
+import { registerScannerRoutes } from './scanner/routes.js';
+import { registerPrinterRoutes } from './printer/routes.js';
+import { registerScenarioRoutes } from './scenario/faults.js';
 
 /**
  * The dummy integration layer.
@@ -19,15 +21,14 @@ export function buildApp(options: { logger?: boolean } = {}): FastifyInstance {
 
   app.get('/health', () => ({ status: 'ok', service: 'weighingms-dummies' }));
 
-  /** Reset the scenario. Repeatable demos depend on it. */
-  app.post('/api/scenario/reload', () => {
-    reload();
-    resetScales();
-    return { reloaded: true };
-  });
+  // Registered first: its onRequest hook must be able to fault the OrgaTEX routes
+  // before they handle anything.
+  registerScenarioRoutes(app);
 
   registerOrgatexRoutes(app);
   registerScaleRoutes(app);
+  registerScannerRoutes(app);
+  registerPrinterRoutes(app);
 
   return app;
 }

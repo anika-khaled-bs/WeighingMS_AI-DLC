@@ -218,3 +218,30 @@ data: {"scaleId":"SCALE-3KG","netQty":"5.2","grossQty":"5.2","tareQty":"0.0","un
 data: {"scaleId":"SCALE-3KG","netQty":"83.8","grossQty":"83.8","tareQty":"0.0","unit":"g","stable":false,"timestamp":1797924984923,"inCalibration":true,"connected":true,"overRange":false}
 
 --> decelerating ramp, monotonic timestamps, quantities as strings.
+
+================================================================
+Fault injection — the switches that make FR-30..FR-34 testable
+================================================================
+NOTE: this is a control surface on the DUMMIES, not the station.
+The station observes only the symptom, as it would with real hardware.
+
+$ POST /api/scenario/faults/{orgatex,scale,scanner,printer,calibration}
+{
+    "faults": {
+        "orgatex": true,
+        "scale": true,
+        "scanner": true,
+        "printer": true,
+        "calibration": true
+    }
+}
+
+$ curl .../api/batches            (FR-31 MES unreachable)
+HTTP 503
+$ curl .../api/scanner/scan       (FR-33 scanner down)
+HTTP 503
+$ curl .../api/tickets            (FR-32 printer down)
+HTTP 503
+
+$ POST /api/scenario/reload  --> all faults cleared, devices back
+GET /api/batches -> HTTP 200

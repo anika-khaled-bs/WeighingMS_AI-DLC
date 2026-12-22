@@ -2,11 +2,11 @@
 id: 005-seed-scenario-and-fault-injection
 unit: 002-dummy-integrations
 intent: 001-assisted-dyestuff-weighing-station
-status: ready
+status: complete
 priority: must
-created: 2026-12-21T09:58:00Z
+created: '2026-12-21T09:58:00Z'
 assigned_bolt: null
-implemented: false
+implemented: true
 ---
 
 # Story: 005-seed-scenario-and-fault-injection

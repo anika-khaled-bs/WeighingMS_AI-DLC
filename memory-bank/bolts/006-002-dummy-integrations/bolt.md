@@ -3,23 +3,29 @@ id: 006-002-dummy-integrations
 unit: 002-dummy-integrations
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 003-dummy-scanner
   - 004-dummy-printer
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T14:00:00Z'
+completed: '2026-12-22T07:41:52Z'
 current_stage: null
-stages_completed: []
-
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T14:00:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T14:10:00Z'
+    artifact: implementation-walkthrough.md
 requires_bolts: []
-enables_bolts: ["007-002-dummy-integrations", "017-005-scanner-integration", "038-011-ticketing-and-printing"]
+enables_bolts:
+  - 007-002-dummy-integrations
+  - 017-005-scanner-integration
+  - 038-011-ticketing-and-printing
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,9 +57,9 @@ Build the Dummy Scanner and Dummy Printer.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md`
+- ✅ **2. Implement** → `src/scanner/`, `src/printer/`
+- ✅ **3. Test** → 68 passing + `test-walkthrough.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

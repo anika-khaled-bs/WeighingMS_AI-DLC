@@ -3,22 +3,33 @@ id: 007-002-dummy-integrations
 unit: 002-dummy-integrations
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 005-seed-scenario-and-fault-injection
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T14:30:00Z'
+completed: '2026-12-22T07:43:56Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["004-002-dummy-integrations", "005-002-dummy-integrations", "006-002-dummy-integrations"]
-enables_bolts: ["012-003-orgatex-integration", "015-004-scale-integration", "016-004-scale-integration", "018-005-scanner-integration", "038-011-ticketing-and-printing"]
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T14:30:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T14:45:00Z'
+    artifact: implementation-walkthrough.md
+requires_bolts:
+  - 004-002-dummy-integrations
+  - 005-002-dummy-integrations
+  - 006-002-dummy-integrations
+enables_bolts:
+  - 012-003-orgatex-integration
+  - 015-004-scale-integration
+  - 016-004-scale-integration
+  - 018-005-scanner-integration
+  - 038-011-ticketing-and-printing
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 1
   avg_uncertainty: 1
@@ -49,9 +60,9 @@ Assemble the B-24187 seed scenario and the per-device fault switches.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md`
+- ✅ **2. Implement** → `src/scenario/faults.ts`
+- ✅ **3. Test** → 82 passing + `test-walkthrough.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
