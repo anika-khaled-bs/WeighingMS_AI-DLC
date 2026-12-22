@@ -101,7 +101,9 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint.config.js', '**/vitest.config.ts'],
+    // Build tooling sits outside the typed projects by design — a vite config is
+    // not product code and should not be held to the project's type graph.
+    files: ['eslint.config.js', '**/vitest.config.ts', '**/vite.config.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
 );

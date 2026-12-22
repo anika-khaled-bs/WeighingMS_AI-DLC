@@ -1,0 +1,90 @@
+/*
+ * Design tokens — REUSED VERBATIM from the supplied prototype (D-01).
+ *
+ * `docs/customize-weighing-station.html` lines 7-34. The prototype's CSS *is* the
+ * design and is reused unchanged; its JavaScript logic is rewritten from approved
+ * requirements and never copied (Workbook Step 20).
+ *
+ * Keeping these byte-identical is what makes the Step 28 visual comparison
+ * meaningful rather than approximate.
+ */
+:root {
+  --page-bg: #f2f3f5;
+  --page-panel: #ffffff;
+  --page-ink: #171c22;
+  --page-muted: #5d6874;
+  --page-line: #d8dde3;
+  --page-accent: #2f6f7d;
+  --page-accent-soft: #e2eef0;
+
+  /* Device panel — constant across themes */
+  --hmi-bezel: #0a0d11;
+  --hmi-bg: #12161c;
+  --hmi-panel: #1a2029;
+  --hmi-panel-2: #212936;
+  --hmi-line: #2c3644;
+  --hmi-ink: #e9eef4;
+  --hmi-muted: #8998a9;
+  --hmi-dim: #63717f;
+  --ok: #2fbf6b;
+  --warn: #f0a726;
+  --over: #e8503a;
+  --steel: #5b8cc4;
+
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+
+  /*
+   * Minimum touch target — NFR-07, gloved hands.
+   *
+   * 15 mm is a PHYSICAL measure. At a nominal 96 dpi that is ~57 px; a real panel
+   * will differ, which is why the Step 28 validation measures rather than assumes.
+   */
+  --touch-min: 57px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--hmi-bg);
+  color: var(--hmi-ink);
+  font-family: var(--sans);
+  /* A dyehouse terminal is touched with gloves, not selected with a mouse. */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Every interactive element meets the gloved-hand minimum (NFR-07). */
+button,
+[role='button'],
+input {
+  min-height: var(--touch-min);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+button:focus-visible,
+input:focus-visible,
+[role='button']:focus-visible {
+  /* Visible focus matters beyond accessibility here: an operator working by
+     function key needs to see where they are before committing to a confirm. */
+  outline: 3px solid var(--steel);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
