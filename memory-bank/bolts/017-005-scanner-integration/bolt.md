@@ -3,23 +3,32 @@ id: 017-005-scanner-integration
 unit: 005-scanner-integration
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-scan-intake
   - 002-scan-classification
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T18:00:00Z'
+completed: '2026-12-22T09:41:38Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["006-002-dummy-integrations", "010-003-orgatex-integration"]
-enables_bolts: ["018-005-scanner-integration", "019-006-operator-identity", "023-007-batch-management", "026-008-recipe-and-materials"]
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T18:00:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: implement
+    completed: '2026-12-22T18:25:00Z'
+    artifact: packages/api/src/scanner/, packages/api/src/adapters/scanner/
+requires_bolts:
+  - 006-002-dummy-integrations
+  - 010-003-orgatex-integration
+enables_bolts:
+  - 018-005-scanner-integration
+  - 019-006-operator-identity
+  - 023-007-batch-management
+  - 026-008-recipe-and-materials
 requires_units: []
 blocks: false
-
 wave: 2
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,9 +60,9 @@ Build the scanner adapter: typed scan intake and configurable classification.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `ddd-01-domain-model.md` + `ddd-02-technical-design.md`
+- ✅ **2. Implement** → `packages/api/src/scanner/`, `adapters/scanner/`
+- ✅ **3. Test** → 136 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

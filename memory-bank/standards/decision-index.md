@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-22T17:00:00Z
-total_decisions: 3
+last_updated: 2026-12-22T18:10:00Z
+total_decisions: 4
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-4: Server-sent events for the live weight stream
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 013-004-scale-integration (004-scale-integration)
+- **Path**: `bolts/013-004-scale-integration/adr-4-sse-for-the-weight-stream.md`
+- **Summary**: NFR-01 caps display lag at 200 ms and IR-10 requires at least 10 readings/second, so the sampling interval alone spends half the budget and polling is arithmetically excluded. SSE is chosen over WebSocket because the stream is strictly one-way and automatic reconnection is the feature that actually matters; commands stay on plain HTTP so the stream never becomes bidirectional.
+- **Read when**: Touching the weight stream on either leg; **measuring or debugging NFR-01 latency** — the transport half is measured at p95 ≤ 100 ms, the render half is still owed by bolt 043; considering putting a command on the stream (don't — a lost sample is replaceable, a lost command is not); deploying behind a proxy, which could buffer the stream and destroy the guarantee invisibly.
 
 ### ADR-3: Cached MES data is structurally separated from mastered data
 

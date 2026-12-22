@@ -3,23 +3,37 @@ id: 015-004-scale-integration
 unit: 004-scale-integration
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 003-calibration-block
   - 004-scale-capability-registry
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T18:00:00Z'
+completed: '2026-12-22T09:41:38Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["013-004-scale-integration", "003-001-weighing-kernel", "007-002-dummy-integrations"]
-enables_bolts: ["030-009-weighing-session", "031-009-weighing-session"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T18:00:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T18:02:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T18:10:00Z'
+    artifact: none - covered by ADR-4
+  - name: implement
+    completed: '2026-12-22T18:25:00Z'
+    artifact: packages/api/src/scale/, packages/api/src/adapters/scale/
+requires_bolts:
+  - 013-004-scale-integration
+  - 003-001-weighing-kernel
+  - 007-002-dummy-integrations
+enables_bolts:
+  - 030-009-weighing-session
+  - 031-009-weighing-session
 requires_units: []
 blocks: false
-
 wave: 2
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,11 +65,11 @@ Add calibration gating and the scale capability registry that routes each compon
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → none - covered by ADR-4
+- ✅ **4. Implement** → `packages/api/src/scale/`, `adapters/scale/`
+- ✅ **5. Test** → 136 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

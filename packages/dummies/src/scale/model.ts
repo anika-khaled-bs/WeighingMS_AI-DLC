@@ -133,7 +133,14 @@ export class SimulatedScale {
   #grossMinor = 0n;
   #tareMinor = 0n;
   #pour: PourState | undefined;
-  #settledTicks = 0;
+  /**
+   * Starts SETTLED, not moving.
+   *
+   * An idle scale with nothing on it is stable — that is its normal resting state.
+   * Starting at zero made a freshly connected instrument report unstable until six
+   * ticks had passed, which refused a tare on an empty pan.
+   */
+  #settledTicks = STABLE_TICKS;
   #lastTimestamp = 0;
 
   #connected = true;
@@ -205,7 +212,7 @@ export class SimulatedScale {
     this.#grossMinor = 0n;
     this.#tareMinor = 0n;
     this.#pour = undefined;
-    this.#settledTicks = 0;
+    this.#settledTicks = STABLE_TICKS;
     this.#lastTimestamp = 0;
     this.#connected = true;
     this.#inCalibration = true;
