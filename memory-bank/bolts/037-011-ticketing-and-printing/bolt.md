@@ -3,22 +3,27 @@ id: 037-011-ticketing-and-printing
 unit: 011-ticketing-and-printing
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 002-configurable-layout
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T22:00:00Z'
+completed: '2026-12-22T11:16:26Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["036-011-ticketing-and-printing"]
-enables_bolts: ["038-011-ticketing-and-printing"]
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T22:00:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T22:00:00Z'
+    artifact: implementation-walkthrough.md
+requires_bolts:
+  - 036-011-ticketing-and-printing
+enables_bolts:
+  - 038-011-ticketing-and-printing
 requires_units: []
 blocks: false
-
 wave: 5
-
 complexity:
   avg_complexity: 1
   avg_uncertainty: 1
@@ -49,9 +54,9 @@ Make ticket layout configuration rather than code.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md`
+- ✅ **2. Implement** → `packages/api/src/ticketing/`, `adapters/printer/`
+- ✅ **3. Test** → 287 passing + `test-walkthrough.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
