@@ -203,13 +203,29 @@ export function zero<U extends Unit>(unit: U): Quantity<U> {
   return wrap(new Dec(0), unit);
 }
 
-// NOTE: multiply and divide are deliberately absent.
-//
-// Division requires an explicit precision and rounding mode at the call site, and
-// nothing in stories 001-exact-decimal-quantity or 002-unit-and-precision needs it.
-// Adding it with a default rounding mode would be exactly the kind of quiet decision
-// the ADR stage exists to prevent. Per ADR-2, whoever adds it must justify the
-// pinned `precision` against real quantities.
+/**
+ * Multiply by an exact decimal factor given as a string.
+ *
+ * Added in bolt 002, which needs `target × 0.9` for the `near` threshold. ADR-1 left
+ * multiply out because nothing in bolt 001 required it; that reason has expired.
+ *
+ * Safe to add where `divide` is not: decimal multiplication of two finite decimals is
+ * exact and never consults the configured `precision`, so invariants I-1 and I-4
+ * hold unchanged. Division can produce a recurring expansion and WOULD consult
+ * precision, which is why it remains absent — per ADR-2, whoever adds it must first
+ * justify the pinned value against real quantities.
+ *
+ * The factor is a string for the same reason amounts are: a `number` factor has
+ * already been through IEEE-754 before it arrives.
+ */
+export function times<U extends Unit>(q: Quantity<U>, factor: string): Quantity<U> {
+  if (!DECIMAL_STRING.test(factor)) {
+    throw new RangeError(`Invalid factor "${factor}": not a plain decimal string`);
+  }
+  return wrap(q[AMOUNT].times(new Dec(factor)), q.unit);
+}
+
+// NOTE: divide is deliberately absent. See the note on `times` above.
 
 // ---------------------------------------------------------------------------
 // Conversion

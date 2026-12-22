@@ -3,22 +3,34 @@ id: 002-001-weighing-kernel
 unit: 001-weighing-kernel
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 003-tolerance-zone-evaluation
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T15:00:00Z'
+completed: '2026-12-22T07:51:11Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["001-001-weighing-kernel"]
-enables_bolts: ["003-001-weighing-kernel", "030-009-weighing-session"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T15:00:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T15:05:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T15:10:00Z'
+    artifact: none - no ADR-worthy decisions
+  - name: implement
+    completed: '2026-12-22T15:25:00Z'
+    artifact: packages/shared/src/tolerance.ts
+requires_bolts:
+  - 001-001-weighing-kernel
+enables_bolts:
+  - 003-001-weighing-kernel
+  - 030-009-weighing-session
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -49,11 +61,11 @@ Implement the four-zone tolerance evaluation that decides whether a reading is a
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → **skipped**: the four-zone rule is authoritative prototype behaviour, not a decision
+- ✅ **4. Implement** → `packages/shared/src/tolerance.ts`
+- ✅ **5. Test** → 103 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

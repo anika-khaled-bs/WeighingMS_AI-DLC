@@ -7,3 +7,5 @@
  * ADR-1.
  */
 export * from './quantity.js';
+export * from './tolerance.js';
+export * from './weighing-math.js';

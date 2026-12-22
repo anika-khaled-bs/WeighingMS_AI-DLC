@@ -3,23 +3,36 @@ id: 003-001-weighing-kernel
 unit: 001-weighing-kernel
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 004-scale-selection-rule
   - 005-remaining-and-surplus
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T15:40:00Z'
+completed: '2026-12-22T07:53:29Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["002-001-weighing-kernel"]
-enables_bolts: ["015-004-scale-integration", "029-009-weighing-session", "032-009-weighing-session"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T15:40:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T15:45:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T15:48:00Z'
+    artifact: none - surplus convention carried as a blocked human decision, not an ADR
+  - name: implement
+    completed: '2026-12-22T15:52:00Z'
+    artifact: packages/shared/src/weighing-math.ts
+requires_bolts:
+  - 002-001-weighing-kernel
+enables_bolts:
+  - 015-004-scale-integration
+  - 029-009-weighing-session
+  - 032-009-weighing-session
 requires_units: []
 blocks: false
-
 wave: 1
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,11 +64,11 @@ Complete the kernel with scale selection (D-04, smallest scale that fits) and th
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → **skipped**: the surplus convention is a blocked human decision (Step 24), not an architectural one
+- ✅ **4. Implement** → `packages/shared/src/weighing-math.ts`
+- ✅ **5. Test** → 134 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
