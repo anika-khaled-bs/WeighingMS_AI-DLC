@@ -124,7 +124,7 @@ export function createTicketService(
 
   function barcodeFor(ticket: Omit<Ticket, 'barcodePayload' | 'ticketId'>): string {
     return layout.barcode.payloadTemplate.replace(/\{(\w+)\}/g, (_match, name: string) => {
-      const value = (ticket as unknown as Record<string, unknown>)[name];
+      const value: unknown = (ticket as unknown as Record<string, unknown>)[name];
       return typeof value === 'string' ? value : '';
     });
   }
@@ -202,6 +202,11 @@ export function createTicketService(
     },
 
     render(ticket, override): string {
+      const stringField = (line: TicketLine, key: string): string => {
+        const value: unknown = (line as unknown as Record<string, unknown>)[key];
+        return typeof value === 'string' ? value : '';
+      };
+
       const l = override ?? layout;
       const pad = (text: string, width: number): string =>
         text.length > width ? `${text.slice(0, width - 1)}…` : text.padEnd(width);
@@ -214,8 +219,12 @@ export function createTicketService(
             return ticket.verdict;
           case 'barcode':
             return ticket.barcodePayload;
-          default:
-            return String((ticket as unknown as Record<string, unknown>)[source] ?? '');
+          default: {
+            // Narrowed to a string rather than coerced: a non-string field would
+            // otherwise stringify as "[object Object]" onto a printed label.
+            const value: unknown = (ticket as unknown as Record<string, unknown>)[source];
+            return typeof value === 'string' ? value : '';
+          }
         }
       };
 
@@ -235,7 +244,7 @@ export function createTicketService(
                   ? `${line.targetQty} ${line.unit}`
                   : c.source === 'actual'
                     ? `${line.actualQty} ${line.unit}`
-                    : String((line as unknown as Record<string, unknown>)[c.source] ?? '');
+                    : stringField(line, c.source);
               return pad(raw, c.width);
             })
             .join(' '),
