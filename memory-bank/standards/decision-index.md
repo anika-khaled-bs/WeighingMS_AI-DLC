@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-21T16:58:00Z
-total_decisions: 2
+last_updated: 2026-12-22T17:00:00Z
+total_decisions: 3
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-3: Cached MES data is structurally separated from mastered data
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 009-003-orgatex-integration (003-orgatex-integration)
+- **Path**: `bolts/009-003-orgatex-integration/adr-3-cache-is-never-authoritative.md`
+- **Summary**: NFR-03 requires a local copy of MES data so weighing survives an outage, while C-01 and DR-03 forbid that copy becoming a second source of truth. Cached data is separated structurally in three redundant places — a `cached_` table prefix, a mandatory `refreshed_at` column, and an `authoritative: false` field on every returned value — with refresh replacing rather than merging and age measured from the last *successful* contact.
+- **Read when**: Reading or writing anything from a `cached_*` table; adding a new cached MES collection; displaying data freshness or staleness in the UI; wondering why a withdrawn batch disappears from the queue; **handling the case where an active batch is pruned mid-weighing** — recorded as an open risk, owed by unit 007.
 
 ### ADR-2: Scope `decimal.js` configuration to a private constructor
 

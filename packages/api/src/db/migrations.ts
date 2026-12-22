@@ -100,6 +100,65 @@ const MIGRATIONS: readonly Migration[] = [
         END;
     `,
   },
+  {
+    version: 2,
+    name: 'orgatex_cache',
+    up: `
+      -- CACHED MES DATA — NON-AUTHORITATIVE (DR-03).
+      --
+      -- These tables are a read-through convenience so weighing can continue when
+      -- OrgaTEX is unreachable (NFR-03). They are NEVER a second source of truth
+      -- (C-01): where the cache and the MES disagree, the MES wins.
+      --
+      -- The separation is structural, not conventional. Every cached table is named
+      -- \`cached_*\` and carries \`refreshed_at\`, so no query can mistake it for
+      -- WeighingMS-mastered data, and staleness is always answerable.
+      CREATE TABLE cached_batch (
+        batch_id      TEXT PRIMARY KEY,
+        order_id      TEXT NOT NULL,
+        machine       TEXT NOT NULL,
+        shade         TEXT NOT NULL,
+        status        TEXT NOT NULL,
+        refreshed_at  TEXT NOT NULL
+      ) STRICT;
+
+      CREATE TABLE cached_component (
+        batch_id        TEXT NOT NULL REFERENCES cached_batch(batch_id) ON DELETE CASCADE,
+        component_id    TEXT NOT NULL,
+        code            TEXT NOT NULL,
+        name            TEXT NOT NULL,
+        colour          TEXT NOT NULL,
+        sequence        INTEGER NOT NULL,
+
+        -- Quantities are TEXT. SQLite's REAL is IEEE-754 and would undo NFR-16 at
+        -- the first write.
+        target_qty      TEXT NOT NULL,
+        tolerance_qty   TEXT NOT NULL,
+        unit            TEXT NOT NULL CHECK (unit IN ('g','kg')),
+
+        scale_id        TEXT NOT NULL,
+        -- Progress-bar axis maximum. NOT scale capacity (Finding 10.5).
+        axis_max        TEXT NOT NULL,
+        lot_id          TEXT NOT NULL,
+        container_id    TEXT NOT NULL,
+        tare_qty        TEXT NOT NULL,
+        refreshed_at    TEXT NOT NULL,
+
+        PRIMARY KEY (batch_id, component_id)
+      ) STRICT;
+
+      CREATE INDEX idx_cached_component_seq ON cached_component (batch_id, sequence);
+
+      -- When each cached collection was last successfully refreshed. The UI must be
+      -- able to show staleness honestly rather than implying freshness.
+      CREATE TABLE cache_refresh (
+        collection    TEXT PRIMARY KEY,
+        refreshed_at  TEXT NOT NULL,
+        outcome       TEXT NOT NULL CHECK (outcome IN ('success','failure')),
+        detail        TEXT NOT NULL DEFAULT ''
+      ) STRICT;
+    `,
+  },
 ];
 
 export function migrate(db: Db): { applied: number[] } {

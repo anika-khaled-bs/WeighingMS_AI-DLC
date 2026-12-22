@@ -3,22 +3,36 @@ id: 009-003-orgatex-integration
 unit: 003-orgatex-integration
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 001-read-batch-queue
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T16:40:00Z'
+completed: '2026-12-22T09:07:32Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["004-002-dummy-integrations", "001-001-weighing-kernel"]
-enables_bolts: ["010-003-orgatex-integration", "011-003-orgatex-integration", "022-007-batch-management"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T16:40:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T16:45:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T17:00:00Z'
+    artifact: adr-3-cache-is-never-authoritative.md
+  - name: implement
+    completed: '2026-12-22T16:55:00Z'
+    artifact: packages/api/src/adapters/orgatex/, packages/api/src/orgatex/
+requires_bolts:
+  - 004-002-dummy-integrations
+  - 001-001-weighing-kernel
+enables_bolts:
+  - 010-003-orgatex-integration
+  - 011-003-orgatex-integration
+  - 022-007-batch-management
 requires_units: []
 blocks: false
-
 wave: 2
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -49,11 +63,11 @@ Build the OrgaTEX adapter port and the read path for the batch queue.
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (**expected**) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → `adr-3-cache-is-never-authoritative.md`
+- ✅ **4. Implement** → `adapters/orgatex/`, `orgatex/batch-cache.ts`, migration 2
+- ✅ **5. Test** → 51 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

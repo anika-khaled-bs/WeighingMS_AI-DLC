@@ -252,10 +252,15 @@ describe('migrations', () => {
     expect(again.applied).toEqual([]);
   });
 
-  it('record what was applied', () => {
+  it('record what was applied, in order', () => {
     const rows = db
-      .prepare<[], { version: number; name: string }>('SELECT * FROM schema_migration')
+      .prepare<[], { version: number; name: string }>(
+        'SELECT * FROM schema_migration ORDER BY version',
+      )
       .all();
-    expect(rows).toEqual([expect.objectContaining({ version: 1, name: 'audit_event' })]);
+    expect(rows.map((r) => [r.version, r.name])).toEqual([
+      [1, 'audit_event'],
+      [2, 'orgatex_cache'],
+    ]);
   });
 });
