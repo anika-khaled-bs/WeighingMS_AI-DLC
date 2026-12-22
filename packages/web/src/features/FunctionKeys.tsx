@@ -62,6 +62,7 @@ export function FunctionKeys({
       <button
         type="button"
         className="btn btn--ok"
+        data-testid="confirm"
         // A convenience only. The server refuses an out-of-tolerance confirmation
         // whether or not this button was offered (boundary B5).
         disabled={!confirmable}

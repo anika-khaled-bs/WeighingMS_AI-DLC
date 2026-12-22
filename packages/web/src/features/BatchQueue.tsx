@@ -5,7 +5,7 @@ import { api, ApiError, type QueueView } from '../api.js';
  * View 1 — the batch queue (bolt 041, FR-01, FR-02, FR-03).
  *
  * ⚠️  **RULE 5: every row arrives over HTTP.** There is no `const batches = [...]`
- * anywhere in this package. `STEP-19-network.png` is the evidence.
+ * anywhere in this package. `docs/evidence/STEP-19-network.txt` is the captured evidence.
  *
  * In the prototype this list is **unwired markup** — no row has a click handler
  * (Finding 2.1) — so all interaction here is new, built from requirements.
@@ -57,7 +57,7 @@ export function BatchQueue({ onSelected }: { onSelected: () => void }): React.JS
 
   return (
     <section>
-      <h1 className="view__title">1 · Select batch</h1>
+      <h1 className="view__title" data-testid="view-queue">1 · Select batch</h1>
 
       {queue !== null && queue.servedFromCache && (
         <p className="queue__stale">
@@ -82,6 +82,7 @@ export function BatchQueue({ onSelected }: { onSelected: () => void }): React.JS
             key={entry.batchId}
             type="button"
             className="queue__row"
+            data-testid={`batch-${entry.batchId}`}
             // A refused row is visibly refused BEFORE it is touched. Discovering
             // it by touching is a poor interaction at a machine.
             disabled={!entry.selectable}

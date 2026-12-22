@@ -43,9 +43,14 @@ export const Readout = memo(function Readout({
             confident readout: the operator trusts it. The server sends null when
             it cannot see a weight, and this shows that rather than the last value.
           */
-          <span style={{ color: 'var(--over)', fontSize: 40 }}>— — —</span>
+          <span
+            style={{ color: 'var(--over)', fontSize: 40 }}
+            data-testid="live-unavailable"
+          >
+            — — —
+          </span>
         ) : (
-          <span style={{ color: colour }}>
+          <span style={{ color: colour }} data-testid="live-qty" data-zone={zone ?? 'none'}>
             {liveQty} <small style={{ fontSize: '0.4em' }}>{unit}</small>
           </span>
         )}

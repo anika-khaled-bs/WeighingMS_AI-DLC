@@ -142,8 +142,19 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  /**
+   * A POST that declares `Content-Type: application/json` and sends nothing is
+   * rejected by Fastify with a bare 400 "Bad Request" before the route runs.
+   *
+   * Found by the Step 29 end-to-end run: four bodyless POSTs — complete, print,
+   * quit, logout, next-batch — all failed this way, and the symptom was a
+   * "Bad Request" alert on a screen whose own request had succeeded. Nothing in
+   * the unit tests could catch it, because they call the services directly.
+   */
+  const needsBody = init?.method === 'POST' && init.body === undefined;
   const response = await fetch(path, {
     ...init,
+    ...(needsBody ? { body: '{}' } : {}),
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
   });
   const body: unknown = await response.json().catch(() => ({}));
@@ -245,15 +256,54 @@ export function subscribeWeight(
   onFrame: (frame: WeightFrame, renderLagMs: number) => void,
 ): () => void {
   const source = new EventSource('/api/weight/stream');
+
+  /**
+   * Client-side silence timeout.
+   *
+   * The server sends an explicit unavailable frame when the device goes quiet,
+   * but it cannot do so if the connection itself is what failed. Without this,
+   * the browser keeps rendering its last frame — the stale-value failure, one
+   * layer up from where it was guarded.
+   *
+   * 2 s is ~40 missed samples at 20 Hz: long enough to ride out a hiccup, short
+   * enough to satisfy the 5 s reporting requirement.
+   */
+  const SILENCE_MS = 2_000;
+  let silenceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const unavailable: WeightFrame = {
+    liveQty: null,
+    zone: null,
+    remainingQty: null,
+    surplusQty: null,
+    overDose: false,
+    blockers: ['SCALE_DISCONNECTED'],
+    stable: false,
+    transportLagMs: 0,
+    sentAt: 0,
+  };
+
+  const armSilence = (): void => {
+    if (silenceTimer !== undefined) clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      onFrame(unavailable, 0);
+    }, SILENCE_MS);
+  };
+
+  armSilence();
+
   source.onmessage = (event: MessageEvent<string>) => {
     const frame = JSON.parse(event.data) as WeightFrame;
+    armSilence();
     // The render half of the NFR-01 budget, measured against the transport half
-    // the server already stamped.
-    onFrame(frame, Date.now() - frame.sentAt);
+    // the server already stamped. Skipped for a synthesised unavailable frame,
+    // which has no server timestamp.
+    onFrame(frame, frame.sentAt === 0 ? 0 : Date.now() - frame.sentAt);
   };
   // A stream error is indistinguishable from a dead instrument, and should be.
   // The server reports device state separately on /api/status.
   return () => {
+    if (silenceTimer !== undefined) clearTimeout(silenceTimer);
     source.close();
   };
 }

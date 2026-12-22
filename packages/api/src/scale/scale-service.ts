@@ -56,8 +56,20 @@ export interface ScaleService {
     tare: Quantity,
   ): { ok: true; scaleId: string; label: string } | { ok: false; reason: string };
   /** Begin streaming a scale. Replaces any existing subscription. */
-  watch(scaleId: string, onReading: (live: LiveReading) => void): void;
-  stopWatching(): void;
+  /**
+   * Begin streaming a scale. Returns a token identifying THIS subscription.
+   *
+   * The token exists because two SSE connections overlap whenever the active
+   * component changes: the browser opens the new stream before the server has
+   * noticed the old one closing. Without it, the closing connection's cleanup
+   * tears down the subscription the new one just created, and the readout goes
+   * dead with no error anywhere.
+   */
+  watch(scaleId: string, onReading: (live: LiveReading) => void): number;
+  /** Notified when the device goes quiet. Cleared by `stopWatching`. */
+  onSilence(handler: () => void): void;
+  /** Stops only if `token` still owns the current subscription. */
+  stopWatching(token?: number): void;
   latest(): LiveReading | undefined;
   /** Zero the scale against the current load (FR-11). */
   tare(scaleId: string, operatorId: string, isRetare: boolean): Promise<
@@ -74,6 +86,8 @@ export function createScaleService(port: ScalePort, audit: AuditLog): ScaleServi
   let unsubscribe: (() => void) | undefined;
   let watching: string | undefined;
   const silent = new Set<string>();
+  let silenceHandler: (() => void) | undefined;
+  let watchToken = 0;
 
   function specFor(scaleId: string): ScaleSpec | undefined {
     return specs.find((s) => s.scaleId === scaleId);
@@ -115,11 +129,13 @@ export function createScaleService(port: ScalePort, audit: AuditLog): ScaleServi
       };
     },
 
-    watch(scaleId: string, onReading: (live: LiveReading) => void): void {
+    watch(scaleId: string, onReading: (live: LiveReading) => void): number {
       unsubscribe?.();
       latestReading = undefined;
       watching = scaleId;
       silent.delete(scaleId);
+      watchToken += 1;
+      const token = watchToken;
 
       unsubscribe = port.subscribe(scaleId, {
         onReading: (reading) => {
@@ -148,11 +164,22 @@ export function createScaleService(port: ScalePort, audit: AuditLog): ScaleServi
           // The last value is discarded, NOT retained. A stale number on a large,
           // confident readout is worse than no number: the operator trusts it.
           latestReading = undefined;
+          silenceHandler?.();
         },
       });
+
+      return token;
     },
 
-    stopWatching(): void {
+    onSilence(handler: () => void): void {
+      silenceHandler = handler;
+    },
+
+    stopWatching(token?: number): void {
+      // A late cleanup from a superseded connection must not tear down the
+      // subscription that replaced it.
+      if (token !== undefined && token !== watchToken) return;
+      silenceHandler = undefined;
       unsubscribe?.();
       unsubscribe = undefined;
       watching = undefined;

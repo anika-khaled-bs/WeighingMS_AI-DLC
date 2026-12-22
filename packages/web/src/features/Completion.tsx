@@ -38,7 +38,7 @@ export function Completion({
 
   return (
     <section>
-      <h1 className="view__title">3 · Confirm &amp; print</h1>
+      <h1 className="view__title" data-testid="view-complete">3 · Confirm &amp; print</h1>
 
       <div className="queue">
         {summary.records.map((record) => (
@@ -62,7 +62,7 @@ export function Completion({
       <div className="topbar__context" style={{ marginTop: 24 }}>
         <div className="topbar__field">
           <span className="topbar__label">Total dispensed</span>
-          <span className="topbar__value">{summary.totalDispensedKg} kg</span>
+          <span className="topbar__value" data-testid="total">{summary.totalDispensedKg} kg</span>
         </div>
         <div className="topbar__field">
           <span className="topbar__label">Result</span>
@@ -103,15 +103,23 @@ export function Completion({
       </pre>
 
       {printState === 'queued' && (
-        <p className="queue__stale">
+        <p className="queue__stale" data-testid="print-queued">
           Printer unavailable — the ticket is queued. The batch is complete and
           posted regardless.
         </p>
       )}
-      {printState === 'printed' && <p className="queue__empty">Ticket printed.</p>}
+      {printState === 'printed' && (
+        <p className="queue__empty" data-testid="printed">Ticket printed.</p>
+      )}
 
       <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
-        <button type="button" className="btn btn--primary" onClick={() => void print()} disabled={busy}>
+        <button
+          type="button"
+          className="btn btn--primary"
+          data-testid="print"
+          onClick={() => void print()}
+          disabled={busy}
+        >
           Print ticket
         </button>
         <button type="button" className="btn" onClick={onNextBatch}>

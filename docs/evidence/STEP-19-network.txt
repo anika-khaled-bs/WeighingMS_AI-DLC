@@ -1,0 +1,9 @@
+Rule 5 evidence — requests made to render view 1 (batch queue).
+Captured by e2e/station.spec.ts against the production build.
+
+GET /api/session
+GET /api/active
+GET /api/status
+POST /api/session/login
+GET /api/active
+GET /api/queue

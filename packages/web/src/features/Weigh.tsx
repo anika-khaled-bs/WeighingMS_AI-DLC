@@ -4,6 +4,7 @@ import { ComponentRail } from './ComponentRail.js';
 import { Readout } from './Readout.js';
 import { ToleranceBar } from './ToleranceBar.js';
 import { FunctionKeys } from './FunctionKeys.js';
+import { Prepare } from './Prepare.js';
 
 /**
  * View 2 — weigh (bolts 042-045, FR-06, FR-15…FR-24, FR-35).
@@ -130,16 +131,22 @@ export function Weigh({
     );
   }
 
-  // The live frame supersedes the snapshot: it is the fresher of the two.
-  const liveQty = frame?.liveQty ?? view.liveQty;
-  const zone = frame?.zone ?? view.zone;
-  const remainingQty = frame?.remainingQty ?? view.remainingQty;
-  const blockers = frame?.blockers ?? view.blockers;
+  // The live frame supersedes the snapshot ENTIRELY once one has arrived.
+  //
+  // `frame?.liveQty ?? view.liveQty` was wrong and was caught by the Step 28
+  // dead-scale test: when the frame reports null the `??` fell back to the stale
+  // snapshot value, so a dead scale still showed a number. Null from the stream
+  // is an answer, not an absence.
+  const hasFrame = frame !== null;
+  const liveQty = hasFrame ? frame.liveQty : view.liveQty;
+  const zone = hasFrame ? frame.zone : view.zone;
+  const remainingQty = hasFrame ? frame.remainingQty : view.remainingQty;
+  const blockers = hasFrame ? frame.blockers : view.blockers;
   const confirmable = blockers.length === 0;
 
   return (
     <section>
-      <h1 className="view__title">2 · Weigh</h1>
+      <h1 className="view__title" data-testid="view-weigh">2 · Weigh</h1>
 
       <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 24 }}>
         <ComponentRail
@@ -169,10 +176,10 @@ export function Weigh({
           />
 
           {/* The surplus panel is driven by the server, never by static markup. */}
-          {(frame?.overDose ?? view.overDose) && (
+          {(hasFrame ? frame.overDose : view.overDose) && (
             <div className="login__error" role="status">
               <strong>Over tolerance.</strong> Surplus{' '}
-              {frame?.surplusQty ?? view.surplusQty} {view.unit}.
+              {hasFrame ? frame.surplusQty : view.surplusQty} {view.unit}.
             </div>
           )}
 
@@ -188,8 +195,10 @@ export function Weigh({
             </p>
           )}
 
+          <Prepare blockers={blockers} scaleId={view.scaleId} onChanged={onChanged} />
+
           {blockers.length > 0 && (
-            <p className="queue__stale">
+            <p className="queue__stale" data-testid="blockers">
               {blockers.map((b) => BLOCKER_TEXT[b] ?? b).join(' · ')}
             </p>
           )}

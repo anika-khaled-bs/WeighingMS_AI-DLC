@@ -9,6 +9,9 @@ const station = buildStation({
   dbFile: DB_FILE,
   devicesBaseUrl: DEVICES,
   logger: true,
+  // Opt-in, never default. A default credential that ships to a real station is
+  // how a demo build becomes a production incident.
+  allowSeeding: process.env['STATION_SEED_OPERATORS'] === 'true',
 });
 
 try {

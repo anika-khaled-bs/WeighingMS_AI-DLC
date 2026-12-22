@@ -69,7 +69,7 @@ export function Login({
 
   return (
     <form className="login" onSubmit={(e) => void submit(e)}>
-      <h1 className="view__title">Sign in</h1>
+      <h1 className="view__title" data-testid="view-login">Sign in</h1>
 
       <p className="login__prompt">
         {manualActive
@@ -97,6 +97,7 @@ export function Login({
           <input
             className="login__input"
             value={badgeId}
+            data-testid="badge"
             onChange={(e) => setBadgeId(e.target.value)}
             // A badge id is an authentication factor. No autofill, no history.
             autoComplete="off"
@@ -113,6 +114,7 @@ export function Login({
           type="password"
           inputMode="numeric"
           value={pin}
+          data-testid="pin"
           onChange={(e) => setPin(e.target.value)}
           autoComplete="off"
           required

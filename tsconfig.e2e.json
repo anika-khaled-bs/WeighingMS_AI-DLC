@@ -1,0 +1,16 @@
+{
+  "// Why": [
+    "The Playwright harness is held to the same type rules as product code.",
+    "It asserts measured values against requirement thresholds, so an untyped",
+    "slip here produces a green suite that proves nothing. It needs its own",
+    "project because it sits outside the packages and uses DOM lib for the",
+    "`page.evaluate` callbacks, which run in the browser rather than in Node."
+  ],
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": ["e2e/**/*.ts", "playwright.config.ts"]
+}

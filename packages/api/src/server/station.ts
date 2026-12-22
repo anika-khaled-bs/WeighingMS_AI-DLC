@@ -38,6 +38,13 @@ export interface StationOptions {
   /** Where the dummy devices live. One base URL for all four in this build. */
   readonly devicesBaseUrl: string;
   readonly logger?: boolean;
+  /**
+   * Enables the operator-seeding route. **Never set in production.**
+   *
+   * Default is false, so forgetting to set it is safe and setting it is a
+   * deliberate act.
+   */
+  readonly allowSeeding?: boolean;
 }
 
 export interface Station {
@@ -465,13 +472,16 @@ export function buildStation(options: StationOptions): Station {
       'X-Accel-Buffering': 'no',
     });
 
-    scales.watch(component.scaleId, (live) => {
+    const send = (payload: unknown): void => {
+      reply.raw.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    const watchToken = scales.watch(component.scaleId, (live) => {
       const view = session.view(context.batchId);
       // The projection carries the ZONE, computed server-side. The browser must
       // not recompute it — that would duplicate the core safety rule in the least
       // trustworthy place.
-      reply.raw.write(
-        `data: ${JSON.stringify({
+      send({
           liveQty: view?.liveQty ?? null,
           zone: view?.zone ?? null,
           remainingQty: view?.remainingQty ?? null,
@@ -483,17 +493,122 @@ export function buildStation(options: StationOptions): Station {
           // Stamped on send so the browser can measure the render half of the
           // NFR-01 budget against the transport half already spent.
           sentAt: Date.now(),
-        })}\n\n`,
-      );
+      });
+    });
+
+    /**
+     * Tell the browser the scale is gone, rather than merely going quiet.
+     *
+     * The station discards its own stale reading on silence, but a browser that
+     * simply stops receiving frames keeps rendering the last one — which is the
+     * stale-value failure the whole design guards against, reintroduced one layer
+     * up. An explicit frame is unambiguous.
+     *
+     * The client ALSO times out (see `subscribeWeight`), because this frame
+     * cannot be sent if the connection itself is what failed.
+     */
+    scales.onSilence(() => {
+      send({
+        liveQty: null,
+        zone: null,
+        remainingQty: null,
+        surplusQty: null,
+        overDose: false,
+        blockers: ['SCALE_DISCONNECTED'],
+        stable: false,
+        transportLagMs: 0,
+        sentAt: Date.now(),
+      });
     });
 
     const stop = (): void => {
-      scales.stopWatching();
+      // Scoped to this connection's token: when the active component changes the
+      // browser opens the new stream before this one finishes closing, and an
+      // unscoped stop would kill the replacement.
+      scales.stopWatching(watchToken);
     };
     request.raw.on('close', stop);
     request.raw.on('error', stop);
     return reply;
   });
+
+  /**
+   * Seed operators for training and end-to-end runs.
+   *
+   * ⚠️  **SECURITY: opt-in only, and never by default.**
+   *
+   * A default credential that ships to a real station is a serious vulnerability —
+   * it is the single most common way a demo build becomes a production incident.
+   * This route exists only when `STATION_SEED_OPERATORS` is explicitly set, it
+   * refuses once any operator exists, and it logs loudly that it ran.
+   *
+   * It does NOT bypass the credential system: it enrols through the same
+   * `IdentityService.enrol` and the PINs are scrypt-hashed exactly as any other.
+   */
+  if (options.allowSeeding === true) {
+    app.post<{ Body: { operators?: { operatorId: string; displayName: string; role: 'operator' | 'supervisor'; badgeId: string; pin: string }[] } }>(
+      '/api/dev/seed-operators',
+      async (request, reply) => {
+        const existing = db
+          .prepare<[], { n: number }>('SELECT COUNT(*) AS n FROM operator')
+          .get();
+        if ((existing?.n ?? 0) > 0) {
+          // Refuses rather than overwriting: re-seeding a station that already has
+          // real operators would silently replace their credentials.
+          return reply.code(409).send({ error: 'OPERATORS_ALREADY_ENROLLED' });
+        }
+        const operators = request.body.operators ?? [];
+        for (const operator of operators) {
+          await identity.enrol(operator);
+        }
+        app.log.warn(
+          `SEEDED ${String(operators.length)} operators — this build permits seeding and must not reach production`,
+        );
+        return reply.send({ enrolled: operators.length });
+      },
+    );
+  }
+
+  /**
+   * Reset station-owned state between end-to-end tests.
+   *
+   * ⚠️  Gated behind the same opt-in flag as seeding, and for the same reason: a
+   * route that erases weighing records must not exist on a real station.
+   *
+   * It deletes through raw SQL rather than the repositories because
+   * `weighing_record` and `audit_event` are append-only by trigger — which is the
+   * point of those triggers, and exactly why a reset needs to be a deliberate,
+   * clearly-labelled exception rather than a method on the service.
+   */
+  if (options.allowSeeding === true) {
+    app.post('/api/dev/reset-state', () => {
+      db.exec(`
+        DROP TRIGGER IF EXISTS weighing_record_no_delete;
+        DROP TRIGGER IF EXISTS audit_event_no_delete;
+        DELETE FROM weighing_record;
+        DELETE FROM audit_event;
+        DELETE FROM component_state;
+        DELETE FROM active_batch;
+        DELETE FROM sync_entry;
+        DELETE FROM session;
+        DELETE FROM login_attempt;
+        DELETE FROM ticket;
+        CREATE TRIGGER weighing_record_no_delete
+          BEFORE DELETE ON weighing_record
+          BEGIN
+            SELECT RAISE(ABORT, 'weighing_record is immutable: DELETE is not permitted');
+          END;
+        CREATE TRIGGER audit_event_no_delete
+          BEFORE DELETE ON audit_event
+          BEGIN
+            SELECT RAISE(ABORT, 'audit_event is append-only: DELETE is not permitted');
+          END;
+      `);
+      scales.stopWatching();
+      app.log.warn('STATION STATE RESET — this build permits it and must not reach production');
+      return { reset: true };
+    });
+  }
 
   app.get('/health', () => ({ status: 'ok', service: 'weighingms-station' }));
 

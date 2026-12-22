@@ -67,7 +67,12 @@ export default tseslint.config(
         // Test files are excluded from the build tsconfig but are still typechecked
         // via tsconfig.test.json — I-6's @ts-expect-error assertions only prove
         // anything if a compiler reads them. Point the project service at both.
-        project: ['./packages/*/tsconfig.json', './packages/*/tsconfig.test.json'],
+        project: [
+          './packages/*/tsconfig.json',
+          './packages/*/tsconfig.test.json',
+          // The end-to-end harness, which is typed like product code.
+          './tsconfig.e2e.json',
+        ],
         tsconfigRootDir: import.meta.dirname,
       },
     },
