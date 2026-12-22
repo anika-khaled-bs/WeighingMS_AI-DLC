@@ -3,23 +3,36 @@ id: 023-007-batch-management
 unit: 007-batch-management
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 003-select-batch-by-scan
   - 004-select-batch-by-touch
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T20:00:00Z'
+completed: '2026-12-22T10:28:44Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["022-007-batch-management", "017-005-scanner-integration"]
-enables_bolts: ["024-007-batch-management", "041-012-station-ui"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T20:10:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T20:10:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T20:00:00Z'
+    artifact: none
+  - name: implement
+    completed: '2026-12-22T20:05:00Z'
+    artifact: packages/api/src/batch/, packages/api/src/materials/
+requires_bolts:
+  - 022-007-batch-management
+  - 017-005-scanner-integration
+enables_bolts:
+  - 024-007-batch-management
+  - 041-012-station-ui
 requires_units: []
 blocks: false
-
 wave: 3
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -51,11 +64,11 @@ Implement batch selection by scan and by touch, converging on one operation.
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → none
+- ✅ **4. Implement** → `packages/api/src/batch/`, `materials/`
+- ✅ **5. Test** → 214 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-22T19:00:00Z
-total_decisions: 5
+last_updated: 2026-12-22T20:00:00Z
+total_decisions: 6
 ---
 
 # Decision Index
@@ -19,6 +19,15 @@ Use this to find relevant prior decisions when working on related features.
 ## Decisions
 
 <!-- Entries are appended below in reverse chronological order (newest first) -->
+
+### ADR-6: Tolerance is absolute data on the component, never a derived percentage
+
+- **Status**: accepted
+- **Date**: 2026-12-22
+- **Bolt**: 025-008-recipe-and-materials (008-recipe-and-materials)
+- **Path**: `bolts/025-008-recipe-and-materials/adr-6-tolerance-is-absolute-data.md`
+- **Summary**: The five seed tolerances are 0.484%, 0.518%, 0.532%, 0.500% and 0.500% of their targets — clustered near 0.5% but not a consistent fraction, which makes a derived percentage an attractive and silent mistake. Tolerance is stored and transported as an absolute quantity exactly as the MES supplies it; a derived 0.5% would narrow Yellow RGB's band by 6% and reject readings the recipe permits, with no visible symptom.
+- **Read when**: Tempted to derive tolerance from target as a percentage (**don't** — four of five components would still look right); adding a component or changing the seed data; handling an MES that supplies percentages (convert once at the adapter, never in the domain); wondering why tolerance evaluation needs no multiplication.
 
 ### ADR-5: Local-only authentication with scrypt, and one-shot supervisor step-up
 

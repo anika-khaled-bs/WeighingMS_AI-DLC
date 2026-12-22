@@ -260,6 +260,52 @@ const MIGRATIONS: readonly Migration[] = [
       CREATE INDEX idx_login_attempt ON login_attempt (badge_hash, attempted_at);
     `,
   },
+  {
+    version: 5,
+    name: 'station_state',
+    up: `
+      -- The station's own working state. WeighingMS-MASTERED.
+      --
+      -- Persisted rather than held in memory because NFR-06 requires an
+      -- interrupted session to resume, and a restart mid-batch must not lose the
+      -- operator's place or re-open a component already confirmed.
+      CREATE TABLE active_batch (
+        -- One row. A station weighs one batch at a time.
+        id              INTEGER PRIMARY KEY CHECK (id = 1),
+        batch_id        TEXT NOT NULL,
+        operator_id     TEXT NOT NULL,
+        selected_at     TEXT NOT NULL,
+        selection_input TEXT NOT NULL CHECK (selection_input IN ('scan','touch')),
+        -- Set when the MES stops listing a batch that is being weighed. Reported
+        -- to the operator rather than silently dropped (ADR-3 open risk).
+        upstream_missing INTEGER NOT NULL DEFAULT 0
+      ) STRICT;
+
+      -- Per-component preconditions gathered before a weighing may be confirmed.
+      --
+      -- Separate from the confirmed record (unit 009): this is mutable working
+      -- state, that is immutable evidence. Conflating them would put a mutable
+      -- row next to an append-only one and invite the wrong kind of update.
+      CREATE TABLE component_state (
+        batch_id          TEXT NOT NULL,
+        component_id      TEXT NOT NULL,
+        verified_code     TEXT,
+        verified_at       TEXT,
+        lot_id            TEXT,
+        lot_entry         TEXT CHECK (lot_entry IN ('scan','manual')),
+        container_id      TEXT,
+        container_entry   TEXT CHECK (container_entry IN ('scan','manual')),
+        -- Quantities as TEXT (NFR-16). Master tare is what the container SHOULD
+        -- weigh; measured is what the scale actually reported. Both are kept —
+        -- one value alone cannot distinguish a wrong container from a drifting
+        -- scale.
+        master_tare_qty   TEXT,
+        measured_tare_qty TEXT,
+        tare_applied_at   TEXT,
+        PRIMARY KEY (batch_id, component_id)
+      ) STRICT;
+    `,
+  },
 ];
 
 export function migrate(db: Db): { applied: number[] } {

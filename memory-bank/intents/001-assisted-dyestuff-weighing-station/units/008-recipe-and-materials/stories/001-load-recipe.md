@@ -2,11 +2,11 @@
 id: 001-load-recipe
 unit: 008-recipe-and-materials
 intent: 001-assisted-dyestuff-weighing-station
-status: ready
+status: complete
 priority: must
-created: 2026-12-21T09:58:00Z
+created: '2026-12-21T09:58:00Z'
 assigned_bolt: null
-implemented: false
+implemented: true
 ---
 
 # Story: 001-load-recipe
