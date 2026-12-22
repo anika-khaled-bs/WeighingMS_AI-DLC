@@ -1,0 +1,80 @@
+{
+    "batchId": "B-24187",
+    "components": [
+        {
+            "id": "DYE-4471-B",
+            "code": "DYE-1180",
+            "name": "Remazol Brill. Blue RSPL",
+            "colour": "#1f4fa8",
+            "sequence": 1,
+            "targetQty": "1240.0",
+            "toleranceQty": "6.0",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "1600",
+            "lotId": "2026-0341",
+            "containerId": "C-09",
+            "tareQty": "214"
+        },
+        {
+            "id": "DYE-2204-R",
+            "code": "DYE-2204",
+            "name": "Remazol Red RB",
+            "colour": "#b8253a",
+            "sequence": 2,
+            "targetQty": "386.0",
+            "toleranceQty": "2.0",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "520",
+            "lotId": "2026-0298",
+            "containerId": "C-11",
+            "tareQty": "214"
+        },
+        {
+            "id": "DYE-4471-Y",
+            "code": "DYE-4471",
+            "name": "Remazol Yellow RGB",
+            "colour": "#d9a520",
+            "sequence": 3,
+            "targetQty": "94.0",
+            "toleranceQty": "0.5",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "125",
+            "lotId": "2026-0387",
+            "containerId": "C-12",
+            "tareQty": "214"
+        },
+        {
+            "id": "AUX-0101",
+            "code": "AUX-0101",
+            "name": "Sodium Sulphate",
+            "colour": "#c9d2dc",
+            "sequence": 4,
+            "targetQty": "24.000",
+            "toleranceQty": "0.120",
+            "unit": "kg",
+            "scaleId": "SCALE-32KG",
+            "axisMax": "32",
+            "lotId": "2026-0112",
+            "containerId": "D-03",
+            "tareQty": "1.850"
+        },
+        {
+            "id": "AUX-0107",
+            "code": "AUX-0107",
+            "name": "Soda Ash",
+            "colour": "#e4eaf0",
+            "sequence": 5,
+            "targetQty": "9.600",
+            "toleranceQty": "0.048",
+            "unit": "kg",
+            "scaleId": "SCALE-32KG",
+            "axisMax": "14",
+            "lotId": "2026-0155",
+            "containerId": "D-05",
+            "tareQty": "1.850"
+        }
+    ]
+}

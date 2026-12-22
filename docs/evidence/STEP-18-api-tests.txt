@@ -1,0 +1,170 @@
+WeighingMS — Dummy API tests (Workbook Step 18)
+Service: @weighingms/dummies on http://localhost:4001
+Date: 2026-12-22T05:37:56Z
+
+================================================================
+$ curl http://localhost:4001/api/batches
+================================================================
+{
+    "batches": [
+        {
+            "batchId": "B-24187",
+            "orderId": "SO-9931",
+            "machine": "JET-04",
+            "shade": "Teal 4C",
+            "status": "RELEASED",
+            "componentCount": 5
+        },
+        {
+            "batchId": "B-24188",
+            "orderId": "SO-9931",
+            "machine": "JET-04",
+            "shade": "Teal 4C",
+            "status": "QUEUED",
+            "componentCount": 5
+        },
+        {
+            "batchId": "B-24190",
+            "orderId": "SO-9944",
+            "machine": "JET-07",
+            "shade": "Navy 2B",
+            "status": "RELEASED",
+            "componentCount": 5
+        },
+        {
+            "batchId": "B-24191",
+            "orderId": "SO-9951",
+            "machine": "JET-02",
+            "shade": "Crimson 7A",
+            "status": "QUEUED",
+            "componentCount": 5
+        }
+    ]
+}
+
+================================================================
+$ curl http://localhost:4001/api/batches/B-24187
+================================================================
+{
+    "batchId": "B-24187",
+    "orderId": "SO-9931",
+    "machine": "JET-04",
+    "shade": "Teal 4C",
+    "status": "RELEASED",
+    "componentCount": 5
+}
+
+================================================================
+$ curl http://localhost:4001/api/batches/B-24187/recipe
+================================================================
+{
+    "batchId": "B-24187",
+    "components": [
+        {
+            "id": "DYE-4471-B",
+            "code": "DYE-1180",
+            "name": "Remazol Brill. Blue RSPL",
+            "colour": "#1f4fa8",
+            "sequence": 1,
+            "targetQty": "1240.0",
+            "toleranceQty": "6.0",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "1600",
+            "lotId": "2026-0341",
+            "containerId": "C-09",
+            "tareQty": "214"
+        },
+        {
+            "id": "DYE-2204-R",
+            "code": "DYE-2204",
+            "name": "Remazol Red RB",
+            "colour": "#b8253a",
+            "sequence": 2,
+            "targetQty": "386.0",
+            "toleranceQty": "2.0",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "520",
+            "lotId": "2026-0298",
+            "containerId": "C-11",
+            "tareQty": "214"
+        },
+        {
+            "id": "DYE-4471-Y",
+            "code": "DYE-4471",
+            "name": "Remazol Yellow RGB",
+            "colour": "#d9a520",
+            "sequence": 3,
+            "targetQty": "94.0",
+            "toleranceQty": "0.5",
+            "unit": "g",
+            "scaleId": "SCALE-3KG",
+            "axisMax": "125",
+            "lotId": "2026-0387",
+            "containerId": "C-12",
+            "tareQty": "214"
+        },
+        {
+            "id": "AUX-0101",
+            "code": "AUX-0101",
+            "name": "Sodium Sulphate",
+            "colour": "#c9d2dc",
+            "sequence": 4,
+            "targetQty": "24.000",
+            "toleranceQty": "0.120",
+            "unit": "kg",
+            "scaleId": "SCALE-32KG",
+            "axisMax": "32",
+            "lotId": "2026-0112",
+            "containerId": "D-03",
+            "tareQty": "1.850"
+        },
+        {
+            "id": "AUX-0107",
+            "code": "AUX-0107",
+            "name": "Soda Ash",
+            "colour": "#e4eaf0",
+            "sequence": 5,
+            "targetQty": "9.600",
+            "toleranceQty": "0.048",
+            "unit": "kg",
+            "scaleId": "SCALE-32KG",
+            "axisMax": "14",
+            "lotId": "2026-0155",
+            "containerId": "D-05",
+            "tareQty": "1.850"
+        }
+    ]
+}
+
+================================================================
+Idempotency — FR-26. The same posting sent three times.
+Duplicate consumption would corrupt MES stock; a crash between
+post and acknowledgement is the normal route to a retry.
+================================================================
+$ POST /api/batches/B-24187/consumption  (attempt 1)
+{"accepted":true,"duplicate":false,"batchId":"B-24187","componentId":"DYE-4471-Y"}
+$ POST /api/batches/B-24187/consumption  (attempt 2)
+{"accepted":true,"duplicate":true,"batchId":"B-24187","componentId":"DYE-4471-Y"}
+$ POST /api/batches/B-24187/consumption  (attempt 3)
+{"accepted":true,"duplicate":true,"batchId":"B-24187","componentId":"DYE-4471-Y"}
+
+$ curl http://localhost:4001/api/batches/B-24187/consumption
+{
+    "consumption": [
+        {
+            "batchId": "B-24187",
+            "componentId": "DYE-4471-Y",
+            "actualQty": "94.2",
+            "unit": "g",
+            "lotId": "2026-0387",
+            "operatorId": "OP-1",
+            "recordedAt": "2026-12-22T05:38:13.711Z",
+            "idempotencyKey": "B-24187:DYE-4471-Y",
+            "receivedAt": "2026-12-22T05:38:13.711Z"
+        }
+    ]
+}
+
+--> stored exactly once, and actualQty retains its exact decimal.
