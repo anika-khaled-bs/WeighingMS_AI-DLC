@@ -16,6 +16,10 @@ import { FunctionKeys } from './FunctionKeys.js';
  * the server refuses an out-of-tolerance confirmation regardless (boundary B5).
  */
 
+/** Rolling window for the render-lag measurement. ~10 s at 20 Hz. */
+const LAG_WINDOW = 200;
+const LAG_REPORT_EVERY = 20;
+
 const BLOCKER_TEXT: Readonly<Record<string, string>> = {
   NOT_VERIFIED: 'Scan the dyestuff to verify it',
   NO_LOT: 'Capture the lot',
@@ -43,8 +47,16 @@ export function Weigh({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /** p95 render lag, for the NFR-01 measurement at Step 28. */
+  /**
+   * Render-lag samples for the NFR-01 measurement.
+   *
+   * Bounded: an unbounded array would grow for the length of a batch and leak.
+   * Reported through `renderLagP95` so the figure is observable at Step 28 —
+   * collecting samples nobody reads would be dead code pretending to be a
+   * measurement.
+   */
   const lagSamples = useRef<number[]>([]);
+  const [renderLagP95, setRenderLagP95] = useState<number | null>(null);
 
   const view = active.view;
   const componentId = view?.componentId;
@@ -55,7 +67,15 @@ export function Weigh({
     // SSE, not polling — the sampling interval alone spends half the NFR-01
     // budget (ADR-4).
     return subscribeWeight((next, renderLagMs) => {
-      lagSamples.current.push(renderLagMs);
+      const samples = lagSamples.current;
+      samples.push(renderLagMs);
+      if (samples.length > LAG_WINDOW) samples.shift();
+      // Recomputed on a cadence rather than per sample: at 20 Hz, sorting on
+      // every frame would itself spend the budget being measured.
+      if (samples.length % LAG_REPORT_EVERY === 0) {
+        const sorted = [...samples].sort((a, b) => a - b);
+        setRenderLagP95(sorted[Math.floor(sorted.length * 0.95)] ?? null);
+      }
       setFrame(next);
     });
   }, [componentId]);
@@ -154,6 +174,18 @@ export function Weigh({
               <strong>Over tolerance.</strong> Surplus{' '}
               {frame?.surplusQty ?? view.surplusQty} {view.unit}.
             </div>
+          )}
+
+          {/*
+            NFR-01, made observable. The server stamps `sentAt`; this is the
+            browser-side half measured against it. ADR-4 records that the
+            transport half is already p95 <= 100 ms, so the pair is the
+            end-to-end figure Step 28 needs.
+          */}
+          {renderLagP95 !== null && (
+            <p className="topbar__label" data-testid="render-lag">
+              render lag p95 {renderLagP95} ms · transport {frame?.transportLagMs ?? 0} ms
+            </p>
           )}
 
           {blockers.length > 0 && (

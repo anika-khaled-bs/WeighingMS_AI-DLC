@@ -3,23 +3,31 @@ id: 043-012-station-ui
 unit: 012-station-ui
 intent: 001-assisted-dyestuff-weighing-station
 type: simple-construction-bolt
-status: planned
+status: complete
 stories:
   - 006-weigh-readout
   - 007-tolerance-band
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T23:40:00Z'
+completed: '2026-12-22T12:50:09Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["042-012-station-ui", "013-004-scale-integration", "029-009-weighing-session", "030-009-weighing-session"]
-enables_bolts: ["044-012-station-ui"]
+stages_completed:
+  - name: plan
+    completed: '2026-12-22T23:40:00Z'
+    artifact: implementation-plan.md
+  - name: implement
+    completed: '2026-12-22T23:40:00Z'
+    artifact: implementation-walkthrough.md
+requires_bolts:
+  - 042-012-station-ui
+  - 013-004-scale-integration
+  - 029-009-weighing-session
+  - 030-009-weighing-session
+enables_bolts:
+  - 044-012-station-ui
 requires_units: []
 blocks: false
-
 wave: 5
-
 complexity:
   avg_complexity: 3
   avg_uncertainty: 1
@@ -51,9 +59,9 @@ Build view 2's readout and the progress bar with its tolerance band.
 
 ## Stages
 
-- [ ] **1. Plan** (required) → `implementation-plan.md`
-- [ ] **2. Implement** (required) → source code + `implementation-walkthrough.md`
-- [ ] **3. Test** (required) → tests + `test-walkthrough.md`
+- ✅ **1. Plan** → `implementation-plan.md`
+- ✅ **2. Implement** → `packages/web/src/`
+- ✅ **3. Test** → 47 passing + `test-walkthrough.md` (gaps named)
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 
