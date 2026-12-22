@@ -3,22 +3,34 @@ id: 010-003-orgatex-integration
 unit: 003-orgatex-integration
 intent: 001-assisted-dyestuff-weighing-station
 type: ddd-construction-bolt
-status: planned
+status: complete
 stories:
   - 002-read-recipe-and-masters
-created: 2026-12-21T10:30:00Z
-started: null
-completed: null
+created: '2026-12-21T10:30:00Z'
+started: '2026-12-22T17:20:00Z'
+completed: '2026-12-22T09:26:40Z'
 current_stage: null
-stages_completed: []
-
-requires_bolts: ["009-003-orgatex-integration"]
-enables_bolts: ["017-005-scanner-integration", "025-008-recipe-and-materials"]
+stages_completed:
+  - name: model
+    completed: '2026-12-22T17:20:00Z'
+    artifact: ddd-01-domain-model.md
+  - name: design
+    completed: '2026-12-22T17:25:00Z'
+    artifact: ddd-02-technical-design.md
+  - name: adr
+    completed: '2026-12-22T17:30:00Z'
+    artifact: none - covered by ADR-3 from bolt 009
+  - name: implement
+    completed: '2026-12-22T17:33:00Z'
+    artifact: packages/api/src/orgatex/
+requires_bolts:
+  - 009-003-orgatex-integration
+enables_bolts:
+  - 017-005-scanner-integration
+  - 025-008-recipe-and-materials
 requires_units: []
 blocks: false
-
 wave: 2
-
 complexity:
   avg_complexity: 2
   avg_uncertainty: 1
@@ -49,11 +61,11 @@ Fetch recipes and material masters with full decimal fidelity.
 
 ## Stages
 
-- [ ] **1. Domain Model** (required) → `ddd-01-domain-model.md`
-- [ ] **2. Technical Design** (required) → `ddd-02-technical-design.md`
-- [ ] **3. ADR Analysis** (optional — none anticipated) → `adr-{n}-{slug}.md`
-- [ ] **4. Implement** (required) → source code
-- [ ] **5. Test** (required) → tests + `ddd-03-test-report.md`
+- ✅ **1. Domain Model** → `ddd-01-domain-model.md`
+- ✅ **2. Technical Design** → `ddd-02-technical-design.md`
+- ✅ **3. ADR Analysis** → **skipped**: covered by ADR-3 (bolt 009)
+- ✅ **4. Implement** → `packages/api/src/orgatex/`
+- ✅ **5. Test** → 82 passing + `ddd-03-test-report.md`
 
 ⛔ Human validation is mandatory at **every** stage checkpoint. Stages never auto-advance.
 

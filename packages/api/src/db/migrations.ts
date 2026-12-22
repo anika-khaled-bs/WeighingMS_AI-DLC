@@ -159,6 +159,51 @@ const MIGRATIONS: readonly Migration[] = [
       ) STRICT;
     `,
   },
+  {
+    version: 3,
+    name: 'sync_queue',
+    up: `
+      -- Deferred OrgaTEX postings — FR-31, NFR-03.
+      --
+      -- WeighingMS-MASTERED (no cached_ prefix): this is the station's own record
+      -- of work it owes the MES, not a copy of MES state.
+      --
+      -- Durable on disk, not in memory. An in-memory queue loses a completed
+      -- batch's consumption to a restart, which is exactly the outage scenario the
+      -- queue exists for.
+      CREATE TABLE sync_entry (
+        -- Monotonic creation order. Postings for one batch must not arrive
+        -- interleaved with another's, and ordering must survive a clock change.
+        seq               INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        -- Deterministic and stable across restarts. Paired with the MES's
+        -- idempotency handling, this is what makes retry safe: a crash between post
+        -- and acknowledgement is the normal route to a duplicate.
+        idempotency_key   TEXT NOT NULL UNIQUE,
+
+        batch_id          TEXT NOT NULL,
+        component_id      TEXT NOT NULL,
+
+        -- Quantity as TEXT. REAL is IEEE-754 (NFR-16).
+        actual_qty        TEXT NOT NULL,
+        unit              TEXT NOT NULL CHECK (unit IN ('g','kg')),
+        lot_id            TEXT NOT NULL,
+        operator_id       TEXT NOT NULL,
+        overridden        INTEGER NOT NULL DEFAULT 0,
+        recorded_at       TEXT NOT NULL,
+
+        state             TEXT NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','sent','dead')),
+        attempts          INTEGER NOT NULL DEFAULT 0,
+        last_attempt_at   TEXT,
+        last_error        TEXT,
+        -- Earliest next attempt. Backoff, so a dead MES is not hammered.
+        next_attempt_at   TEXT NOT NULL
+      ) STRICT;
+
+      CREATE INDEX idx_sync_pending ON sync_entry (state, next_attempt_at, seq);
+      CREATE INDEX idx_sync_batch   ON sync_entry (batch_id, seq);
+    `,
+  },
 ];
 
 export function migrate(db: Db): { applied: number[] } {

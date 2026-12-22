@@ -261,6 +261,7 @@ describe('migrations', () => {
     expect(rows.map((r) => [r.version, r.name])).toEqual([
       [1, 'audit_event'],
       [2, 'orgatex_cache'],
+      [3, 'sync_queue'],
     ]);
   });
 });
