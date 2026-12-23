@@ -7,21 +7,24 @@ status: complete
 stories:
   - 001-append-audit-events
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T16:10:00Z'
+started: '2026-12-22T07:53:29Z'
 completed: '2026-12-22T07:58:28Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T16:10:00Z'
+    completed: '2026-12-22T07:58:28Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T16:15:00Z'
+    completed: '2026-12-22T07:58:28Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T16:18:00Z'
+    completed: '2026-12-22T07:58:28Z'
     artifact: none - append-only enforcement is specified by DR-02, not chosen here
   - name: implement
-    completed: '2026-12-22T16:22:00Z'
+    completed: '2026-12-22T07:58:28Z'
     artifact: packages/api/src/audit/, packages/api/src/db/
   - name: test
     completed: '2026-12-22T07:58:28Z'

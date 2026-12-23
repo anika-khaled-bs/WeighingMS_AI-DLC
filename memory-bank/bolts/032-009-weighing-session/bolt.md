@@ -7,21 +7,24 @@ status: complete
 stories:
   - 007-over-dose-response
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T21:00:00Z'
+started: '2026-12-22T12:50:09Z'
 completed: '2026-12-22T13:01:49Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T21:10:00Z'
+    completed: '2026-12-22T13:01:49Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T21:10:00Z'
+    completed: '2026-12-22T13:01:49Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T21:00:00Z'
+    completed: '2026-12-22T13:01:49Z'
     artifact: none
   - name: implement
-    completed: '2026-12-22T21:05:00Z'
+    completed: '2026-12-22T13:01:49Z'
     artifact: packages/api/src/session/, packages/api/src/traceability/
   - name: test
     completed: '2026-12-22T13:01:49Z'

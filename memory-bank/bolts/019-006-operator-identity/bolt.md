@@ -7,21 +7,24 @@ status: complete
 stories:
   - 001-operator-login
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T19:00:00Z'
+started: '2026-12-22T09:41:38Z'
 completed: '2026-12-22T10:18:22Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T19:00:00Z'
+    completed: '2026-12-22T10:18:22Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T19:02:00Z'
+    completed: '2026-12-22T10:18:22Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T19:00:00Z'
+    completed: '2026-12-22T10:18:22Z'
     artifact: adr-5-local-authentication-and-kdf.md
   - name: implement
-    completed: '2026-12-22T19:04:00Z'
+    completed: '2026-12-22T10:18:22Z'
     artifact: packages/api/src/identity/
   - name: test
     completed: '2026-12-22T10:18:22Z'

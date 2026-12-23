@@ -8,15 +8,18 @@ stories:
   - 003-print-ticket
   - 004-printer-unavailable
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T22:00:00Z'
+started: '2026-12-22T11:16:26Z'
 completed: '2026-12-22T11:16:26Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: plan
-    completed: '2026-12-22T22:00:00Z'
+    completed: '2026-12-22T11:16:26Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: '2026-12-22T22:00:00Z'
+    completed: '2026-12-22T11:16:26Z'
     artifact: implementation-walkthrough.md
   - name: test
     completed: '2026-12-22T11:16:26Z'

@@ -41,7 +41,7 @@ last_updated: 2026-12-22T11:16:26Z
 ## Execution History
 
 Stage sequence and the tool-written completion timestamp. Per-stage times are
-deliberately omitted — see the note under *Record quality* below.
+omitted deliberately — see *Record quality* below.
 
 | Bolt ID | Type | Stages | Completed |
 |---------|------|--------|-----------|
@@ -55,11 +55,18 @@ deliberately omitted — see the note under *Record quality* below.
 |-------|--------|
 | Bolts with a test artifact on disk | 3/3 |
 | Bolts recording a `test` stage | 3/3 |
-| Bolts whose `completed` precedes `started` | 3/3 |
+| Bolts whose `completed` precedes `started` | 0/3 |
+| Bolts with reconstructed timestamps | 3/3 |
 
-Where those disagree, the artifact on disk is the evidence and the frontmatter is
-the defect. `completed` came from `bolt-complete.cjs` and is real; `started`
-and the per-stage times were hand-written and are not.
+`completed` came from `bolt-complete.cjs` and is real. `started` and the
+per-stage times were originally hand-written and invented — they ran backwards in
+43 of 45 bolts — so they were rebuilt from evidence only: a bolt cannot start
+before it was planned, nor before its predecessor finished, and every stage
+finished no later than the bolt did.
+
+Those are **bounds, not measurements**, and the bolts carrying them are marked
+`timestamps_reconstructed: true`. The true per-stage times are gone; inventing
+replacements would have repeated the mistake that lost them.
 
 ## Execution Summary
 

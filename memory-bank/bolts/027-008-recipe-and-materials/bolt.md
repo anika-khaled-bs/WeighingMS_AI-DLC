@@ -8,21 +8,24 @@ stories:
   - 003-capture-lot
   - 004-identify-container
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T20:00:00Z'
+started: '2026-12-22T10:28:44Z'
 completed: '2026-12-22T10:28:44Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T20:10:00Z'
+    completed: '2026-12-22T10:28:44Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T20:10:00Z'
+    completed: '2026-12-22T10:28:44Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T20:00:00Z'
+    completed: '2026-12-22T10:28:44Z'
     artifact: none
   - name: implement
-    completed: '2026-12-22T20:05:00Z'
+    completed: '2026-12-22T10:28:44Z'
     artifact: packages/api/src/batch/, packages/api/src/materials/
   - name: test
     completed: '2026-12-22T10:28:44Z'

@@ -13,22 +13,21 @@
  *
  * ## Why there is no per-stage chronology below
  *
- * Writing this script surfaced a data-integrity problem in the bolt records
- * themselves, which it reports rather than launders:
+ * Writing this script surfaced a data-integrity problem in the bolt records,
+ * since repaired by `repair-bolt-test-stages.mjs` and `repair-bolt-timestamps.mjs`:
+ * 44 of 45 bolts omitted the `test` stage despite carrying a test artifact, and
+ * 43 recorded `completed` earlier than `started`.
  *
- * - 43 of 45 bolts have `completed` EARLIER than `started`.
- * - 44 of 45 omit the `test` stage from `stages_completed`, although all 45
- *   carry a test artifact on disk, so the work demonstrably happened.
- *
- * The cause is that `completed` was written by `bolt-complete.cjs` from the real
+ * The cause was that `completed` came from `bolt-complete.cjs` and the real
  * clock, while `started` and the per-stage times were hand-written and invented.
- * The invented ones are the wrong ones, and the true start times are simply not
- * recoverable.
+ * The true start times are not recoverable, so they were rebuilt as **evidenced
+ * bounds** rather than guesses, and each stage now reads "completed no later
+ * than the bolt's real completion".
  *
- * So this log presents the stage SEQUENCE and the artifact each stage produced —
- * both verifiable on disk — and the single tool-written completion timestamp. It
- * does not print per-stage times, because a plausible-looking chronology that is
- * known to be fabricated is worse than an admitted gap.
+ * This log therefore prints the stage SEQUENCE and the artifact each stage
+ * produced — both verifiable on disk — plus the single tool-written completion
+ * timestamp. It does not print per-stage times, because they no longer claim to
+ * be measurements and printing them would re-imply a precision that is gone.
  *
  * Usage: node scripts/build-construction-logs.mjs
  */
@@ -295,7 +294,7 @@ ${structure}
 ## Execution History
 
 Stage sequence and the tool-written completion timestamp. Per-stage times are
-deliberately omitted — see the note under *Record quality* below.
+omitted deliberately — see *Record quality* below.
 
 | Bolt ID | Type | Stages | Completed |
 |---------|------|--------|-----------|
@@ -311,10 +310,17 @@ present in the bolt directory. The work happened; the bookkeeping missed it.
 | Bolts with a test artifact on disk | ${bolts.length}/${bolts.length} |
 | Bolts recording a \`test\` stage | ${bolts.filter((b) => b.stages_completed.some((s) => s.name === 'test')).length}/${bolts.length} |
 | Bolts whose \`completed\` precedes \`started\` | ${bolts.filter((b) => b.started && b.completed && Date.parse(b.completed) < Date.parse(b.started)).length}/${bolts.length} |
+| Bolts with reconstructed timestamps | ${bolts.filter((b) => b.timestamps_reconstructed === true).length}/${bolts.length} |
 
-Where those disagree, the artifact on disk is the evidence and the frontmatter is
-the defect. \`completed\` came from \`bolt-complete.cjs\` and is real; \`started\`
-and the per-stage times were hand-written and are not.
+\`completed\` came from \`bolt-complete.cjs\` and is real. \`started\` and the
+per-stage times were originally hand-written and invented — they ran backwards in
+43 of 45 bolts — so they were rebuilt from evidence only: a bolt cannot start
+before it was planned, nor before its predecessor finished, and every stage
+finished no later than the bolt did.
+
+Those are **bounds, not measurements**, and the bolts carrying them are marked
+\`timestamps_reconstructed: true\`. The true per-stage times are gone; inventing
+replacements would have repeated the mistake that lost them.
 
 ## Execution Summary
 

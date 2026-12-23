@@ -7,21 +7,24 @@ status: complete
 stories:
   - 003-tolerance-zone-evaluation
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T15:00:00Z'
+started: '2026-12-22T07:43:56Z'
 completed: '2026-12-22T07:51:11Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T15:00:00Z'
+    completed: '2026-12-22T07:51:11Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T15:05:00Z'
+    completed: '2026-12-22T07:51:11Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T15:10:00Z'
+    completed: '2026-12-22T07:51:11Z'
     artifact: none - no ADR-worthy decisions
   - name: implement
-    completed: '2026-12-22T15:25:00Z'
+    completed: '2026-12-22T07:51:11Z'
     artifact: packages/shared/src/tolerance.ts
   - name: test
     completed: '2026-12-22T07:51:11Z'

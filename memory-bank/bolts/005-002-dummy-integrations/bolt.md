@@ -7,15 +7,18 @@ status: complete
 stories:
   - 002-dummy-scale-api
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T13:20:00Z'
+started: '2026-12-22T05:38:55Z'
 completed: '2026-12-22T07:37:05Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: plan
-    completed: '2026-12-22T13:20:00Z'
+    completed: '2026-12-22T07:37:05Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: '2026-12-22T13:35:00Z'
+    completed: '2026-12-22T07:37:05Z'
     artifact: implementation-walkthrough.md
   - name: test
     completed: '2026-12-22T07:37:05Z'

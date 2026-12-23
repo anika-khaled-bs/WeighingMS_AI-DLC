@@ -8,15 +8,18 @@ stories:
   - 001-scan-intake
   - 002-scan-classification
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T18:00:00Z'
+started: '2026-12-22T09:41:38Z'
 completed: '2026-12-22T09:41:38Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: plan
-    completed: '2026-12-22T18:00:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: ddd-01-domain-model.md
   - name: implement
-    completed: '2026-12-22T18:25:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: packages/api/src/scanner/, packages/api/src/adapters/scanner/
   - name: test
     completed: '2026-12-22T09:41:38Z'

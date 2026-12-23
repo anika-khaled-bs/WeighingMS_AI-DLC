@@ -7,21 +7,24 @@ status: complete
 stories:
   - 001-live-weight-stream
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T18:00:00Z'
+started: '2026-12-22T09:26:40Z'
 completed: '2026-12-22T09:41:38Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T18:00:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T18:02:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T18:10:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: adr-4-sse-for-the-weight-stream.md
   - name: implement
-    completed: '2026-12-22T18:25:00Z'
+    completed: '2026-12-22T09:41:38Z'
     artifact: packages/api/src/scale/, packages/api/src/adapters/scale/
   - name: test
     completed: '2026-12-22T09:41:38Z'

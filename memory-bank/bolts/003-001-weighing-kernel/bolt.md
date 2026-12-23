@@ -8,21 +8,24 @@ stories:
   - 004-scale-selection-rule
   - 005-remaining-and-surplus
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T15:40:00Z'
+started: '2026-12-22T07:51:11Z'
 completed: '2026-12-22T07:53:29Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T15:40:00Z'
+    completed: '2026-12-22T07:53:29Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T15:45:00Z'
+    completed: '2026-12-22T07:53:29Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T15:48:00Z'
+    completed: '2026-12-22T07:53:29Z'
     artifact: none - surplus convention carried as a blocked human decision, not an ADR
   - name: implement
-    completed: '2026-12-22T15:52:00Z'
+    completed: '2026-12-22T07:53:29Z'
     artifact: packages/shared/src/weighing-math.ts
   - name: test
     completed: '2026-12-22T07:53:29Z'

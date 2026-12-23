@@ -7,15 +7,18 @@ status: complete
 stories:
   - 008-completion-view
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T23:40:00Z'
+started: '2026-12-22T12:50:09Z'
 completed: '2026-12-22T12:50:09Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: plan
-    completed: '2026-12-22T23:40:00Z'
+    completed: '2026-12-22T12:50:09Z'
     artifact: implementation-plan.md
   - name: implement
-    completed: '2026-12-22T23:40:00Z'
+    completed: '2026-12-22T12:50:09Z'
     artifact: implementation-walkthrough.md
   - name: test
     completed: '2026-12-22T12:50:09Z'

@@ -8,21 +8,24 @@ stories:
   - 003-confirm-within-tolerance
   - 004-record-confirmed-weighing
 created: '2026-12-21T10:30:00Z'
-started: '2026-12-22T21:00:00Z'
+started: '2026-12-22T11:02:24Z'
 completed: '2026-12-22T11:02:24Z'
+# started and per-stage times were invented; rebuilt as evidenced bounds
+# by scripts/repair-bolt-timestamps.mjs. Stage times mean "no later than".
+timestamps_reconstructed: true
 current_stage: null
 stages_completed:
   - name: model
-    completed: '2026-12-22T21:10:00Z'
+    completed: '2026-12-22T11:02:24Z'
     artifact: ddd-01-domain-model.md
   - name: design
-    completed: '2026-12-22T21:10:00Z'
+    completed: '2026-12-22T11:02:24Z'
     artifact: ddd-02-technical-design.md
   - name: adr
-    completed: '2026-12-22T21:00:00Z'
+    completed: '2026-12-22T11:02:24Z'
     artifact: adr-7-immutable-records-and-corrections.md
   - name: implement
-    completed: '2026-12-22T21:05:00Z'
+    completed: '2026-12-22T11:02:24Z'
     artifact: packages/api/src/session/, packages/api/src/traceability/
   - name: test
     completed: '2026-12-22T11:02:24Z'
