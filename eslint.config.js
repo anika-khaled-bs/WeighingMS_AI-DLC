@@ -121,10 +121,17 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       ...tseslint.configs.disableTypeChecked.languageOptions,
-      // These run under Node directly, so `process` and `console` are real. The
-      // product packages get their Node globals from their tsconfig `types`,
-      // which this group deliberately opts out of.
-      globals: { process: 'readonly', console: 'readonly' },
+      // These run under Node directly, so the Node and web-standard globals are
+      // real. The product packages get theirs from their tsconfig `types`, which
+      // this group deliberately opts out of, so they are listed explicitly here.
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        URL: 'readonly',
+      },
     },
   },
 );
