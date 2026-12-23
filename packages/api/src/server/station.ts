@@ -98,11 +98,16 @@ export function buildStation(options: StationOptions): Station {
   // Session
   // -------------------------------------------------------------------------
 
-  app.get('/api/session', () => {
+  app.get('/api/session', async () => {
     const current = identity.currentSession();
+    // Probed, not cached. This value decides whether the login screen OFFERS
+    // manual entry at all (D-12, ADR-8), and a stale `unknown` means the
+    // fallback never appears for an operator whose scanner is genuinely dead.
+    // The login route itself re-probes before honouring it, so this governs the
+    // affordance rather than the authorisation.
     return {
       session: current ?? null,
-      scanner: scanner.health(),
+      scanner: await scanner.refresh(),
     };
   });
 
@@ -155,9 +160,22 @@ export function buildStation(options: StationOptions): Station {
   // -------------------------------------------------------------------------
 
   app.get('/api/queue', async () => {
-    await batchCache.refresh();
-    batches.reconcileActive();
-    const view = batches.queue();
+    /**
+     * `refreshQueue()` rather than `refresh()` then `queue()`.
+     *
+     * The latter is what this route used to do, and it was wrong: it refreshed,
+     * DISCARDED the snapshot that knew whether the refresh had succeeded, then
+     * re-read the cache — and `BatchCache.read()` reports `servedFromCache: true`
+     * unconditionally, because reading the cache is all it does.
+     *
+     * So the queue claimed to be cached on every single load, and the UI
+     * faithfully printed "OrgaTEX unreachable — showing cached data" against a
+     * perfectly healthy MES. That is precisely the conflation ADR-3 and FR-34
+     * exist to prevent: "this came from the cache" and "the MES is unreachable"
+     * are different facts, and an operator who is told the second one when only
+     * the first is true stops believing the indicator.
+     */
+    const view = await batches.refreshQueue();
     return {
       ...view,
       // `undefined` is OMITTED by JSON.stringify, so an optional field silently
@@ -441,11 +459,35 @@ export function buildStation(options: StationOptions): Station {
       context === undefined ? undefined : session.activeComponent(context.batchId);
     const scaleId = component?.scaleId ?? 'SCALE-3KG';
     const printerStatus = await printerPort.status();
+    /**
+     * `refresh()`, not `health()`.
+     *
+     * `health()` returns the LAST PROBED value, and the only other caller is the
+     * manual-login route — so on a station where nobody has attempted a manual
+     * login, the scanner reported `unknown` forever and the strip showed it red
+     * next to a device that was answering perfectly well.
+     *
+     * FR-34 requires the strip to reflect real device state. A permanently
+     * unknown indicator reflects nothing, and it is the indicator ADR-8's
+     * fallback is gated on.
+     */
+    const scannerHealth = await scanner.refresh();
+
+    // Same `undefined` trap the queue route documents: JSON.stringify OMITS
+    // undefined, so an optional field vanishes from the wire while the client's
+    // type still claims it. `cacheAgeMs` disappearing is what rendered the
+    // status strip as "OrgaTEX NaNd ago" before any successful refresh.
+    const orgatex = readOrgatexHealth(db, syncQueue);
 
     return {
-      orgatex: readOrgatexHealth(db, syncQueue),
+      orgatex: {
+        ...orgatex,
+        lastContactAt: orgatex.lastContactAt ?? null,
+        cacheAgeMs: orgatex.cacheAgeMs ?? null,
+        lastError: orgatex.lastError ?? null,
+      },
       scale: scales.health(scaleId),
-      scanner: scanner.health(),
+      scanner: scannerHealth,
       printer: { ...printerStatus, queued: tickets.queuedCount() },
       // The station's own clock, labelled as such.
       stationTime: new Date().toISOString(),

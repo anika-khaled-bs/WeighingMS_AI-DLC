@@ -98,8 +98,13 @@ function Item({
   );
 }
 
-function formatAge(ms: number | null): string | undefined {
-  if (ms === null) return 'never contacted';
+function formatAge(ms: number | null | undefined): string | undefined {
+  // `undefined` as well as `null`. The server normalises to null at the route
+  // boundary, but a field that is simply absent — an older build, a partial
+  // payload — must not fall through to `Math.floor(undefined / 1000)`, which
+  // yields NaN and renders as the memorable "NaNd ago".
+  if (ms === null || ms === undefined) return 'never contacted';
+  if (!Number.isFinite(ms)) return undefined;
   const seconds = Math.floor(ms / 1000);
   if (seconds < 60) return `${String(seconds)}s ago`;
   const minutes = Math.floor(seconds / 60);

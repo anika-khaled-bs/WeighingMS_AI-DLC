@@ -102,6 +102,33 @@ test.describe('Step 29 — end-to-end', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('Step 28 — UI validation', () => {
+  test('FR-34 — a healthy MES is not reported as unreachable', async ({ page, request }) => {
+    await resetAndSeed(request);
+    await clearFaults(request);
+    await login(page);
+    await expect(page.getByTestId('batch-B-24187')).toBeEnabled();
+
+    /**
+     * Found by running the app by hand, not by any test.
+     *
+     * The queue route refreshed from the MES, discarded the snapshot that knew
+     * the refresh had succeeded, then re-read the cache — which reports
+     * `servedFromCache: true` unconditionally. So every load claimed to be
+     * cached and the UI printed "OrgaTEX unreachable" against a healthy MES.
+     *
+     * An indicator that cries wolf on every single load is worse than no
+     * indicator, because the operator learns to ignore the one case that matters.
+     */
+    await expect(page.getByText(/OrgaTEX unreachable/)).toBeHidden();
+
+    // And the status strip must not render a NaN. `cacheAgeMs` is optional, and
+    // JSON.stringify omits undefined, so an unguarded formatter printed
+    // "OrgaTEX NaNd ago".
+    const strip = page.locator('footer');
+    await expect(strip).toContainText('OrgaTEX');
+    await expect(strip).not.toContainText('NaN');
+  });
+
   test('NFR-07 — every interactive target is at least 15 mm', async ({ page, request }) => {
     await resetAndSeed(request);
     await clearFaults(request);

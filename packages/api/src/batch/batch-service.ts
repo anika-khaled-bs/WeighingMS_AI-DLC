@@ -171,6 +171,30 @@ export function createBatchService(
     };
   }
 
+  function reconcile(): { upstreamMissing: boolean } {
+    const row = selectActive.get();
+    if (row === undefined) return { upstreamMissing: false };
+
+    const stillListed = cache.findBatch(row.batch_id) !== undefined;
+    const missing = !stillListed;
+
+    if (missing && row.upstream_missing !== 1) {
+      // ADR-3's recorded risk, realised. The batch is NOT dropped: the operator
+      // is mid-weighing and the work already done is real.
+      markMissing.run(1);
+      audit.append({
+        eventType: 'BATCH_SELECTION_REFUSED',
+        actorId: row.operator_id,
+        batchId: row.batch_id,
+        detail: { reason: 'UPSTREAM_WITHDREW_ACTIVE_BATCH' },
+      });
+    } else if (!missing && row.upstream_missing === 1) {
+      markMissing.run(0);
+    }
+
+    return { upstreamMissing: missing };
+  }
+
   return {
     queue(now?: number): QueueView {
       return buildQueue(cache.read(now));
@@ -178,6 +202,9 @@ export function createBatchService(
 
     async refreshQueue(): Promise<QueueView> {
       const snapshot = await cache.refresh();
+      // Reconcile AFTER the refresh: an active batch that vanished upstream can
+      // only be detected against freshly fetched data.
+      reconcile();
       return buildQueue(snapshot);
     },
 
@@ -255,27 +282,7 @@ export function createBatchService(
     },
 
     reconcileActive(): { upstreamMissing: boolean } {
-      const row = selectActive.get();
-      if (row === undefined) return { upstreamMissing: false };
-
-      const stillListed = cache.findBatch(row.batch_id) !== undefined;
-      const missing = !stillListed;
-
-      if (missing && row.upstream_missing !== 1) {
-        // ADR-3's recorded risk, realised. The batch is NOT dropped: the operator
-        // is mid-weighing and the work already done is real.
-        markMissing.run(1);
-        audit.append({
-          eventType: 'BATCH_SELECTION_REFUSED',
-          actorId: row.operator_id,
-          batchId: row.batch_id,
-          detail: { reason: 'UPSTREAM_WITHDREW_ACTIVE_BATCH' },
-        });
-      } else if (!missing && row.upstream_missing === 1) {
-        markMissing.run(0);
-      }
-
-      return { upstreamMissing: missing };
+      return reconcile();
     },
   };
 }
