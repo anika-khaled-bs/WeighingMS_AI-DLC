@@ -1,0 +1,111 @@
+# FINAL-EVIDENCE.md
+
+Workbook Step 34 — the traceability matrix for the WeighingMS Assisted Dyestuff
+Weighing Station.
+
+A ✓ in this table means **a named file exists and a named test asserts the behaviour**,
+not that a box was ticked. Every `Test` cell points at a real test; every `Evidence` cell
+points at a real artifact in this repository.
+
+```
+573 unit tests   (shared 134 · api 307 · dummies 85 · web 47)
+ 19 end-to-end   (Playwright, real stack, no mocks, no flakes)
+ 45 bolts        all complete, all through bolt-complete.cjs
+  8 ADRs         ADR-1 … ADR-8
+```
+
+Gates verified **by exit code**, not by reading output: `lint=0 typecheck=0 unit=0`.
+
+---
+
+## Core capability matrix
+
+| Requirement | UI | API | Code | Test | Evidence | Result |
+|---|:--:|:--:|---|---|---|:--:|
+| **Batch queue** | ✓ | ✓ | [`BatchQueue.tsx`](packages/web/src/features/BatchQueue.tsx) · `api/src/batch/` | `station.spec.ts` "screen 1" | [STEP-19-network.txt](docs/evidence/STEP-19-network.txt) — the rows provably arrived over HTTP | ✅ |
+| **Batch selection** | ✓ | ✓ | `POST /api/batches/select` · `api/src/batch/` | `station.spec.ts` "screen 1"; refusal paths in `batch` unit tests | Refused rows read as refused *before* being touched | ✅ |
+| **Recipe** | ✓ | ✓ | `api/src/orgatex/` · `api/src/materials/` | `recipe-sync.test.ts` | 5 components, targets and tolerances from OrgaTEX, never derived | ✅ |
+| **Scale selection** | ✓ | ✓ | `api/src/scale/` (D-04 by capacity + resolution) | `station.spec.ts` five-component run crosses both scales | [STEP-29-e2e-video.mp4](docs/evidence/STEP-29-e2e-video.mp4) — 3 kg → 32 kg switch | ✅ |
+| **Live weight** | ✓ | ✓ | SSE `GET /api/weight/stream` · [`Readout.tsx`](packages/web/src/features/Readout.tsx) | `station.spec.ts` "NFR-01 render lag" | **1 ms p95** against a 100 ms budget | ✅ |
+| **Tolerance** | ✓ | — | [`tolerance.ts`](packages/shared/src/tolerance.ts) — four zones, absolute (ADR-6) | `tolerance.test.ts`; E2E over/under | Band visible even at ±0.5 g on a 125 g axis | ✅ |
+| **Lot tracking** | ✓ | ✓ | [`Prepare.tsx`](packages/web/src/features/Prepare.tsx) · `api/src/materials/` | `prepareComponent` in every E2E run | Lot captured per component, carried onto the ticket | ✅ |
+| **Container / tare** | ✓ | ✓ | `POST /api/scales/:id/tare` · `api/src/scale/` | `failures.spec.ts` "re-tare" | Net → `0.0 g` with 1242.4 g still on the pan | ✅ |
+| **Component progression** | ✓ | ✓ | `api/src/session/` — server owns the active component | `station.spec.ts` five-component run | No client-side `activeIdx`; the rail reflects server state | ✅ |
+| **Overshoot** | ✓ | ✓ | [`weighing-math.ts`](packages/shared/src/weighing-math.ts) — D-13 | `failures.spec.ts` "over tolerance" | [STEP-24-overshoot-decision.md](docs/evidence/STEP-24-overshoot-decision.md) | ✅ |
+| **OrgaTEX write-back** | ✓ | ✓ | `api/src/orgatex/sync-queue.ts` | `station.spec.ts` asserts at the **dummy**, not the station | 5 postings with weighed (not target) quantities | ✅ |
+| **Ticket** | ✓ | ✓ | `api/src/ticketing/` · [`Completion.tsx`](packages/web/src/features/Completion.tsx) | `station.spec.ts`; `failures.spec.ts` printer fault | Ticket payload carries the computed 35.3904 kg | ✅ |
+
+## Cross-cutting requirements
+
+| Requirement | Code | Test | Evidence | Result |
+|---|---|---|---|:--:|
+| **NFR-16** fixed-point only | [`quantity.ts`](packages/shared/src/quantity.ts) (ADR-1) · [`decimal-config.ts`](packages/shared/src/internal/decimal-config.ts) (ADR-2) | 134 shared tests; a lint rule bans `Number()` | No `toNumber` exists on `Quantity`; floats are unrepresentable, not merely discouraged | ✅ |
+| **NFR-01** ≤200 ms displayed lag | SSE, not polling (ADR-4) | `station.spec.ts` NFR-01 | 1 ms render p95 + 1 ms transport | ✅ |
+| **NFR-03 / AC-09** offline weighing | local SQLite · `sync_queue` · local auth | `failures.spec.ts` OrgaTEX-down completion | Batch completes with MES unreachable; 5 postings queued | ✅ |
+| **NFR-07** ≥15 mm touch targets | `station.css` | `station.spec.ts` NFR-07 | Measured in a real browser at a pinned `deviceScaleFactor`; zero offenders | ✅ |
+| **NFR-12** no shared accounts | `api/src/identity/` (ADR-5, scrypt N=2¹⁶) | `identity.test.ts` | Every weighing attributable; timing oracle closed | ✅ |
+| **DR-02** immutable records | append-only SQL triggers | `migrations` + `traceability` tests | Corrections are new records; the DB refuses `UPDATE`/`DELETE` | ✅ |
+| **DR-03 / C-01** cache never authoritative | ADR-3 | `failures.spec.ts` OrgaTEX read fault | Cached queue is labelled as cached, with its age | ✅ |
+| **IR-07** adapters replaceable | `api/src/adapters/` | architectural test: no `fetch(` outside `adapters/` | Enforced mechanically, not by convention | ✅ |
+| **B5** no business rule in the browser | — | `web/src/rule5.test.ts` | 38 scenario values scanned; comments stripped before scanning | ✅ |
+| **FR-30** dead scale | silence frame + 2 s client timeout | `station.spec.ts` FR-30 | Readout **blanks**; a stale number is the dangerous failure | ✅ |
+| **FR-32** printer down | ticket queue | `failures.spec.ts` printer | Batch stays complete and posted | ✅ |
+| **FR-34** peripheral status | [`StatusStrip.tsx`](packages/web/src/features/StatusStrip.tsx) | `failures.spec.ts` | Read-path and write-path health reported **separately** | ✅ |
+| **D-12 / ADR-8** scanner fallback | [`Login.tsx`](packages/web/src/features/Login.tsx) | `identity` tests | Gated on real unavailability; audited `degraded: true` | ✅ |
+
+## Deliberately not built
+
+Not gaps — decisions. Building these would have meant inventing requirements (Rule 2).
+
+| Not built | Why |
+|---|---|
+| Surplus compensation table | Assumption P-A2 / brief Q25 is unresolved and is the brief's highest-risk assumption. The prototype's table is static markup computed by nothing (Finding 10.4) |
+| Calibration workflow | Finding 10.7 — FR-14 has no reference behaviour and Q-P18 is unanswered. The *blocker* is implemented and tested; the remediation workflow is not invented |
+| Localisation | P-A11 / Q35. Text is externalised per NFR-11, but there is no second locale to validate against |
+| Abandoning a whole batch | Story 006 states it explicitly: "not specified; not invented here" |
+
+## Known documentation debt
+
+Carried forward honestly rather than quietly fixed.
+
+| Item | Impact |
+|---|---|
+| `system-context.md` still reads `phase: inception` | Stale frontmatter. No effect on the build |
+| `ui-analysis.md` still reads `status: draft` | Stale. Its 20 findings are all closed in Step 28's `validation.md` |
+| 11 of 12 units have no `construction-log.md` | The per-unit **rollup** is missing. The history is not: each bolt holds its own implementation and test walkthroughs |
+
+## Defects found by end-to-end testing
+
+Listed because they are the strongest argument for Steps 29 and 30 existing at all.
+**None was reachable from a unit test** — every service passed when tested alone.
+
+1. The weigh view named four blockers and offered no control to clear any of them.
+2. A dead scale left a stale weight on the readout — the most dangerous failure in the
+   product, because a large confident number is trusted.
+3. SSE teardown was not scoped to its own connection, so changing component killed the
+   stream that had just replaced it.
+4. Five bodyless POSTs were rejected by Fastify before reaching their routes. The batch
+   was weighed, recorded, posted and audited correctly; only the acknowledgement failed.
+   **The station worked and told the operator it had not.**
+5. The dummy scale could start a pour and never stop one, which made re-tare impossible
+   to demonstrate.
+
+Full write-ups: [STEP-28 validation.md](docs/evidence/STEP-28-ui-validation/validation.md)
+and [STEP-30-failure-tests.md](docs/evidence/STEP-30-failure-tests.md).
+
+## Evidence index
+
+| Step | Artifact |
+|---|---|
+| 08 | [ui-analysis.md](docs/evidence/STEP-08-ui-analysis/ui-analysis.md) — 20 findings |
+| 17 | [STEP-17-dummy-data.json](docs/evidence/STEP-17-dummy-data.json) |
+| 18 | [STEP-18-api-tests.txt](docs/evidence/STEP-18-api-tests.txt) |
+| 19 | [STEP-19-network.txt](docs/evidence/STEP-19-network.txt) — Rule 5 |
+| 24 | [STEP-24-overshoot-decision.md](docs/evidence/STEP-24-overshoot-decision.md) — D-13 |
+| 28 | [validation.md](docs/evidence/STEP-28-ui-validation/validation.md) + 3 screen comparisons |
+| 29 | [playwright-report/](docs/evidence/STEP-29-playwright-report/index.html) · [e2e-video.mp4](docs/evidence/STEP-29-e2e-video.mp4) |
+| 30 | [STEP-30-failure-tests.md](docs/evidence/STEP-30-failure-tests.md) — 11 scenarios |
+| 31 | [STEP-31-project-status.md](docs/evidence/STEP-31-project-status.md) / `.png` |
+| 32 | [STEP-32-final-dashboard.png](docs/evidence/STEP-32-final-dashboard.png) + 3 tabs |
+| 33 | [STEP-33-final-validation.md](docs/evidence/STEP-33-final-validation.md) / `.png` |
+| 35 | [demonstration.mp4](docs/evidence/STEP-35-demonstration/demonstration.mp4) · [transcript.txt](docs/evidence/STEP-35-demonstration/transcript.txt) · [part-7-ticket.png](docs/evidence/STEP-35-demonstration/part-7-ticket.png) |

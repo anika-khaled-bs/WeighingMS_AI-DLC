@@ -1,0 +1,42 @@
+Part 1 · Batch queue rendered from GET /api/queue; B-24188 refused as NOT_RELEASED
+Part 1 · B-24187 selected
+Part 2 · Five components loaded from the OrgaTEX recipe
+Part 5 · DYE-1180 confirmed at 1242.4 g
+Part 5 · DYE-2204 confirmed at 386.8 g
+Part 4 · DYE-4471 over tolerance — confirmation BLOCKED
+Part 4 · DYE-4471 within tolerance — confirmation ENABLED
+Part 5 · DYE-4471 confirmed at 94.2 g
+Part 3 · Scale switched 3 kg -> 32 kg for Sodium Sulphate
+Part 5 · AUX-0101 confirmed at 24.048 kg
+Part 5 · AUX-0107 confirmed at 9.619 kg
+Part 5 · Batch complete — total 35.3904 kg, COMPUTED from the five records
+
+Part 6 · OrgaTEX stored transaction — read back from the DUMMY MES,
+         not from the station. A station that believes it posted is not
+         evidence that anything arrived.
+         GET /api/consumption -> 200
+         DYE-4471-B      1242.4 g   lot 2026-0341  by OP-1
+         DYE-2204-R       386.8 g   lot 2026-0298  by OP-1
+         DYE-4471-Y        94.2 g   lot 2026-0387  by OP-1
+         AUX-0101        24.048 kg  lot 2026-0112  by OP-1
+         AUX-0107         9.619 kg  lot 2026-0155  by OP-1
+
+Part 7 · Ticket T-B-24187-104b03a0 accepted by the printer:
+
+         BATCH       B-24187
+         ORDER       SO-9931
+         MACHINE     JET-04
+         SHADE       Teal 4C
+         OPERATOR    OP-1
+         COMPLETED   2026-12-23T07:35:07.486Z
+         ------------------------------------------
+         COMPONENT            TARGET    ACTUAL   
+         Remazol Brill. Blue… 1240.0 g  1242.4 g 
+         Remazol Red RB       386.0 g   386.8 g  
+         Remazol Yellow RGB   94.0 g    94.2 g   
+         Sodium Sulphate      24.000 kg 24.048 kg
+         Soda Ash             9.600 kg  9.619 kg 
+         ------------------------------------------
+         TOTAL       35.3904 kg
+         RESULT      ALL WITHIN TOLERANCE
+         [CODE128] B-24187
