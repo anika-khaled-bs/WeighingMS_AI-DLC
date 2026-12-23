@@ -23,6 +23,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T18:25:00Z'
     artifact: packages/api/src/scale/, packages/api/src/adapters/scale/
+  - name: test
+    completed: '2026-12-22T09:41:38Z'
+    artifact: ddd-03-test-report.md
 requires_bolts:
   - 013-004-scale-integration
   - 007-002-dummy-integrations

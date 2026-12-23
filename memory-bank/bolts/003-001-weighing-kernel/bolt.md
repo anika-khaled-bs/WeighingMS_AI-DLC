@@ -24,6 +24,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T15:52:00Z'
     artifact: packages/shared/src/weighing-math.ts
+  - name: test
+    completed: '2026-12-22T07:53:29Z'
+    artifact: ddd-03-test-report.md
 requires_bolts:
   - 002-001-weighing-kernel
 enables_bolts:

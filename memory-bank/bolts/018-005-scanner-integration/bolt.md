@@ -17,6 +17,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T23:00:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-22T11:53:59Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 017-005-scanner-integration
   - 007-002-dummy-integrations

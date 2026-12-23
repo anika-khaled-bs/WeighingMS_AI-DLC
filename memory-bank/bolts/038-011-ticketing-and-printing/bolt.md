@@ -18,6 +18,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T22:00:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-22T11:16:26Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 037-011-ticketing-and-printing
   - 006-002-dummy-integrations

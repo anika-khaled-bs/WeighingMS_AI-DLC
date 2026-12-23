@@ -24,6 +24,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T21:05:00Z'
     artifact: packages/api/src/session/, packages/api/src/traceability/
+  - name: test
+    completed: '2026-12-22T11:02:24Z'
+    artifact: ddd-03-test-report.md
 requires_bolts:
   - 025-008-recipe-and-materials
   - 013-004-scale-integration

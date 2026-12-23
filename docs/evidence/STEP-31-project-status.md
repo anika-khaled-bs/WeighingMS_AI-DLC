@@ -91,7 +91,23 @@ The missing construction logs are the only substantive gap. The information is n
 each bolt holds its own `implementation-walkthrough.md` and `test-walkthrough.md`, so the
 per-unit log is a missing *rollup*, not missing history.
 
-**I have not corrected these.** The step says analyse and do not modify.
+**I did not correct these during Step 31.** The step says analyse and do not modify.
+
+> **Addendum, after the step closed.** All three were subsequently repaired on
+> request, and the repair surfaced a fourth and larger problem the analysis above
+> missed: **44 of 45 bolts omitted the `test` stage** from `stages_completed`
+> despite all 45 carrying a test artifact on disk, and **43 have `completed`
+> earlier than `started`**.
+>
+> The missing stages were restored from the artifacts. The backwards timestamps
+> were not — `completed` is tool-written and real while `started` was hand-written
+> and invented, so the true times are lost and inventing them again would repeat
+> the original error. Each unit's construction log now carries a *Record quality*
+> table stating this. See [FINAL-EVIDENCE.md](../../FINAL-EVIDENCE.md).
+>
+> Worth noting against section 8: this analysis reported "45/45 bolts complete and
+> internally consistent". The completion was real, the internal consistency was
+> not, and I did not check deeply enough to see it.
 
 ## 8 · Ready for final validation?
 

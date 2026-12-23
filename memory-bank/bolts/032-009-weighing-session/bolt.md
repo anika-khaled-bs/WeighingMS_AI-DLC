@@ -23,6 +23,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T21:05:00Z'
     artifact: packages/api/src/session/, packages/api/src/traceability/
+  - name: test
+    completed: '2026-12-22T13:01:49Z'
+    artifact: ddd-03-test-report.md
 requires_bolts:
   - 030-009-weighing-session
   - 003-001-weighing-kernel

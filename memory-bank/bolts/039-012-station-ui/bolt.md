@@ -18,6 +18,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T23:40:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-22T12:50:09Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 024-007-batch-management
   - 020-006-operator-identity

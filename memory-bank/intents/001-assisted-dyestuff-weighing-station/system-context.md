@@ -1,9 +1,9 @@
 ---
 intent: 001-assisted-dyestuff-weighing-station
-phase: inception
-status: context-defined
+phase: construction
+status: complete
 created: 2026-12-21T08:24:40Z
-updated: 2026-12-21T08:24:40Z
+updated: 2026-12-23T07:30:00Z
 ---
 
 # Assisted Dyestuff Weighing Station — System Context

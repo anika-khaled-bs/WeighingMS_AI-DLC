@@ -17,6 +17,9 @@ stages_completed:
   - name: implement
     completed: '2026-12-22T14:45:00Z'
     artifact: implementation-walkthrough.md
+  - name: test
+    completed: '2026-12-22T07:43:56Z'
+    artifact: test-walkthrough.md
 requires_bolts:
   - 004-002-dummy-integrations
   - 005-002-dummy-integrations
