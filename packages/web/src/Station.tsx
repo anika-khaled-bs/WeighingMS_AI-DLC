@@ -131,7 +131,11 @@ export function Station(): React.JSX.Element {
             onLoggedIn={onLoggedIn}
           />
         ) : completed !== null ? (
-          <Completion result={completed} onNextBatch={() => void onNextBatch()} />
+          <Completion
+            result={completed}
+            pendingSync={status?.orgatex.pendingSyncCount ?? null}
+            onNextBatch={() => void onNextBatch()}
+          />
         ) : active === null || active.context === null ? (
           <BatchQueue onSelected={() => void refreshActive()} />
         ) : (

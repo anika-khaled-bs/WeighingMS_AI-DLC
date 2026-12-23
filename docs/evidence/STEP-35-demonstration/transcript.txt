@@ -21,14 +21,14 @@ Part 6 · OrgaTEX stored transaction — read back from the DUMMY MES,
          AUX-0101        24.048 kg  lot 2026-0112  by OP-1
          AUX-0107         9.619 kg  lot 2026-0155  by OP-1
 
-Part 7 · Ticket T-B-24187-21e0c6b5 accepted by the printer:
+Part 7 · Ticket T-B-24187-55d58300 accepted by the printer:
 
          BATCH       B-24187
          ORDER       SO-9931
          MACHINE     JET-04
          SHADE       Teal 4C
          OPERATOR    OP-1
-         COMPLETED   2026-12-23T11:33:55.715Z
+         COMPLETED   2026-12-23T12:04:49.482Z
          ------------------------------------------
          COMPONENT            TARGET    ACTUAL   
          Remazol Brill. Blue… 1240.0 g  1242.4 g 

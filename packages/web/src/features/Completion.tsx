@@ -14,9 +14,22 @@ import { api } from '../api.js';
  */
 export function Completion({
   result,
+  pendingSync,
   onNextBatch,
 }: {
   result: Awaited<ReturnType<typeof api.complete>>;
+  /**
+   * LIVE count from the status poll, not the frozen one in `result`.
+   *
+   * `result.pendingSync` is whatever was queued at the instant the batch
+   * completed, and the queue usually drains a second later. Rendering it meant
+   * the screen said "5 postings waiting to reach OrgaTEX" indefinitely after all
+   * five had landed — telling the operator their work was stuck when it was not.
+   *
+   * `null` means the status poll has not answered yet, which is not the same as
+   * zero and must not be drawn as "all clear".
+   */
+  pendingSync: number | null;
   onNextBatch: () => void;
 }): React.JSX.Element {
   const [printState, setPrintState] = useState<string | null>(null);
@@ -79,10 +92,10 @@ export function Completion({
         Recorded locally and accepted by OrgaTEX are DIFFERENT states. Conflating
         them would hide an unsynced batch from the operator.
       */}
-      {result.pendingSync > 0 && (
+      {pendingSync !== null && pendingSync > 0 && (
         <p className="queue__stale">
-          Recorded locally. {result.pendingSync} posting
-          {result.pendingSync === 1 ? '' : 's'} waiting to reach OrgaTEX.
+          Recorded locally. {pendingSync} posting
+          {pendingSync === 1 ? '' : 's'} waiting to reach OrgaTEX.
         </p>
       )}
 
