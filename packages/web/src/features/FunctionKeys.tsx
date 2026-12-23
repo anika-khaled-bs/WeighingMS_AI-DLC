@@ -71,15 +71,33 @@ export function FunctionKeys({
       >
         F1 · OK
       </button>
-      <button type="button" className="btn" onClick={onRetare} style={{ flex: 1 }}>
+      <button
+        type="button"
+        className="btn"
+        data-testid="retare"
+        onClick={onRetare}
+        style={{ flex: 1 }}
+      >
         F2 · Re-tare <span className="topbar__label">{scaleId}</span>
       </button>
       {/* Quit is NOT re-tare. The prototype binds both to one reset() and so
           cannot distinguish them; re-tare keeps the component, quit abandons it. */}
-      <button type="button" className="btn" onClick={onQuit} style={{ flex: 1 }}>
+      <button
+        type="button"
+        className="btn"
+        data-testid="quit"
+        onClick={onQuit}
+        style={{ flex: 1 }}
+      >
         F3 · Quit
       </button>
-      <button type="button" className="btn btn--warn" onClick={onOverride} style={{ flex: 1 }}>
+      <button
+        type="button"
+        className="btn btn--warn"
+        data-testid="override"
+        onClick={onOverride}
+        style={{ flex: 1 }}
+      >
         F4 · Override
       </button>
     </div>

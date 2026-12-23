@@ -114,6 +114,26 @@ export function registerScaleRoutes(app: FastifyInstance): void {
     return reply.send({ pouring: true, mode: mode ?? 'ok' });
   });
 
+  /**
+   * Stop driving the pan, leaving the material on it.
+   *
+   * The model has always had `stopPour`, but nothing exposed it, so a scenario
+   * could start a pour and never end it. That made re-tare impossible to
+   * demonstrate: the pour drives the **net** reading to its landing point, so a
+   * tare mid-pour is undone on the next tick and the reading climbs straight
+   * back to where it was. The operator has in fact stopped pouring by then, and
+   * a scale that cannot be told so is not a faithful dummy.
+   */
+  app.delete<{ Params: { scaleId: string } }>(
+    '/api/scales/:scaleId/pour',
+    (request, reply) => {
+      const scale = getScale(request.params.scaleId);
+      if (scale === undefined) return notFound(reply, request.params.scaleId);
+      scale.stopPour();
+      return reply.send({ pouring: false });
+    },
+  );
+
   app.post<{ Params: { scaleId: string }; Body: { grossQty?: string } }>(
     '/api/scales/:scaleId/load',
     (request, reply) => {

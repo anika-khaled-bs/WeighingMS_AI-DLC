@@ -201,6 +201,61 @@ describe('device faults', () => {
   });
 });
 
+describe('stopPour', () => {
+  /**
+   * Found during Workbook Step 30, where re-tare could not be demonstrated.
+   *
+   * The pour drives the **net** reading to its landing point (so that a 24 kg
+   * component lands at 24 kg net rather than 24 kg gross behind a 1.85 kg tare).
+   * The consequence is that taring while a pour is still active is undone on the
+   * very next tick — net is forced straight back.
+   *
+   * That is correct for a pour in progress. It is wrong as a permanent state,
+   * which is what it was: `stopPour` existed but nothing could reach it, so a
+   * scenario could start a pour and never end it.
+   */
+  it('a tare during an active pour is driven straight back', () => {
+    scale.setGross('214');
+    scale.tare();
+    scale.startPour('1240.0', '6.0', 'ok');
+    pourToSettle(scale);
+
+    scale.tare();
+
+    // The ramp reacts within the same tick, so net never even reads zero — it is
+    // already climbing back. Asserting a momentary 0.0 here would be asserting a
+    // value the device does not pass through.
+    const later = pourToSettle(scale).at(-1);
+    expect(later?.netQty).toBe('1242.4');
+  });
+
+  it('holds the load in place, so a tare afterwards stays applied', () => {
+    scale.setGross('214');
+    scale.tare();
+    scale.startPour('1240.0', '6.0', 'ok');
+    const settled = pourToSettle(scale).at(-1);
+    expect(settled?.netQty).toBe('1242.4');
+
+    // The operator has stopped pouring. The material stays on the pan.
+    scale.stopPour();
+    scale.tare();
+
+    const after = pourToSettle(scale).at(-1);
+    // Net zeroed and STAYS zeroed...
+    expect(after?.netQty).toBe('0.0');
+    // ...while the dyestuff is demonstrably still there: the tare now carries
+    // the container plus the 1242.4 g poured into it. Asserting the tare rather
+    // than only the net is what distinguishes a tare from an emptied pan.
+    expect(after?.tareQty).toBe('1456.4');
+  });
+
+  it('is a no-op when no pour is running', () => {
+    scale.setGross('214');
+    scale.stopPour();
+    expect(scale.tick(1_000_000).grossQty).toBe('214.0');
+  });
+});
+
 describe('scale registry', () => {
   it('reports capacity and resolution for both configured scales', () => {
     expect(SCALES).toHaveLength(2);
