@@ -33,6 +33,8 @@ export type AuditEventType =
   | 'LOT_CAPTURED_MANUALLY'
   | 'CONTAINER_IDENTIFIED'
   | 'TARE_APPLIED'
+  /** D-04 chose a different scale from the one the MES proposed. */
+  | 'SCALE_SELECTION_DIVERGED'
   | 'RE_TARE'
   | 'OVER_DOSE_DETECTED'
   | 'TOLERANCE_OVERRIDDEN'

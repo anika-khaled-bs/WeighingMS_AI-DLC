@@ -80,6 +80,19 @@ export function buildStation(options: StationOptions): Station {
 
   const app = Fastify({ logger: options.logger ?? false });
 
+  /**
+   * Load the scale registry (D-04).
+   *
+   * Nothing called `loadRegistry()` before, so `specs` was permanently empty:
+   * `routeComponent()` could never select anything and `health()` fell back to
+   * printing the raw scale id instead of its label. Started here and also
+   * ensured on the select path, so a station that boots before the devices are
+   * reachable still recovers without a restart.
+   */
+  void scales.ensureRegistry().catch((error: unknown) => {
+    app.log.warn({ error }, 'scale registry unavailable at startup');
+  });
+
   /** Guard every privileged route through the single decision function. */
   function guard(action: Action, reply: FastifyReply): boolean {
     const decision = authorise(action, identity.currentSession());
@@ -198,6 +211,10 @@ export function buildStation(options: StationOptions): Station {
       if (current === undefined) return reply.code(401).send({ error: 'NOT_AUTHENTICATED' });
 
       await recipeCache.refresh(request.params.batchId);
+      // D-04 selection needs the registry. Ensured here rather than relied on
+      // from startup, so a station that booted before the devices were reachable
+      // still routes correctly once they are.
+      await scales.ensureRegistry();
       const result = batches.select(
         request.params.batchId,
         current.operatorId,
@@ -206,6 +223,30 @@ export function buildStation(options: StationOptions): Station {
       if (!result.ok) {
         return reply.code(409).send({ error: result.reason });
       }
+
+      /**
+       * Record where D-04 disagrees with the MES about which scale to use.
+       *
+       * Audited once per selection, not per render. The seed recipe agrees on
+       * every component, so this should normally be silent — which is exactly
+       * why it is worth logging when it is not. A disagreement means either the
+       * MES assumes equipment this station does not have, or the selection rule
+       * has drifted from the one FCI actually uses (Q15 is still open).
+       */
+      for (const component of materials.componentsFor(request.params.batchId)) {
+        const routed = scales.routeComponent(component.target, component.tare);
+        if (routed.ok && routed.scaleId !== component.scaleId) {
+          audit.append({
+            eventType: 'SCALE_SELECTION_DIVERGED',
+            actorId: current.operatorId,
+            batchId: request.params.batchId,
+            componentId: component.componentId,
+            subject: routed.scaleId,
+            detail: { rule: 'D-04', chose: routed.scaleId, mesProposed: component.scaleId },
+          });
+        }
+      }
+
       return reply.send({ context: result.context });
     },
   );

@@ -49,6 +49,8 @@ export interface LiveReading {
 export interface ScaleService {
   /** Load the capability registry from the devices. */
   loadRegistry(): Promise<readonly ScaleSpec[]>;
+  /** Load the registry if it is not already populated. Safe to call repeatedly. */
+  ensureRegistry(): Promise<readonly ScaleSpec[]>;
   registry(): readonly ScaleSpec[];
   /** Kernel rule (D-04) applied to the loaded registry. */
   routeComponent(
@@ -98,6 +100,14 @@ export function createScaleService(port: ScalePort, audit: AuditLog): ScaleServi
       const result = await port.listScales();
       if (result.ok) specs = result.value;
       return specs;
+    },
+
+    async ensureRegistry(): Promise<readonly ScaleSpec[]> {
+      // The set of scales bolted to a station does not change while it runs, so
+      // one successful load is enough. A failed load leaves `specs` empty and is
+      // retried on the next call rather than cached as "no scales exist".
+      if (specs.length > 0) return specs;
+      return this.loadRegistry();
     },
 
     registry(): readonly ScaleSpec[] {

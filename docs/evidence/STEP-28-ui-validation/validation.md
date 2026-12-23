@@ -54,7 +54,7 @@ Asserted: `B-24187` enabled, `B-24188` disabled and reading "Not released".
 | **Zones** | 3 used + `near` as colour only (Finding 4.2) | 4 zones, `near` carries a server-side meaning | ADR-6 |
 | **Tolerance** | `target × 0.9` for `near` — no business source (Finding 10.3) | Absolute, from OrgaTEX. **Not derived as 0.5%** | ADR-6 |
 | **Band axis** | `max` reused as the axis (Finding 10.5) | Axis derived per component; band kept visible | — |
-| **Scale** | The word `automatic` beside a stored string (Finding 10.2) | Selected by capacity and resolution | D-04 |
+| **Scale** | The word `automatic` beside a stored string (Finding 10.2) | Selected by capacity (smallest that fits) — see correction below | D-04 |
 | **Tare** | Known in advance per container (P-A7) | Live `POST /api/scales/:id/tare`, refused while unstable | — |
 | **Surplus** | `actual − target` (Finding 10.1) | `actual − (target + tol)` | **D-13** |
 | **Override** | Sets one string; implements nothing (Finding 10.6) | Supervisor credential + reason, audited, marked on the ticket | ADR-7 |
@@ -80,8 +80,19 @@ active component; there is no client-side `activeIdx`. The rail reflects server 
 
 ### Scale switching
 
-Asserted end-to-end: components 1–3 on `SCALE-3KG`, components 4–5 on `SCALE-32KG`. The
-switch is a consequence of capacity, not a label.
+Components 1–3 run on `SCALE-3KG`, components 4–5 on `SCALE-32KG`.
+
+> **Correction.** This section originally claimed the switch was "a consequence of
+> capacity, not a label", citing the five-component run. That claim was wrong when
+> written. The recipe carries a `scaleId` per component, so crossing both scales
+> proved only that the UI rendered what the MES sent — `routeComponent()` was
+> never called outside its own unit tests, and `loadRegistry()` never at all, so
+> the registry was permanently empty and selection could not have run.
+>
+> Found by running the app by hand. D-04 is now wired and the assertion replaced
+> with one that fails when it is unwired. The prototype's Finding 10.2 —
+> "automatic is a claim, not an algorithm" — applied to this implementation too,
+> for longer than it should have.
 
 ## Screen 3 · Confirm & print
 

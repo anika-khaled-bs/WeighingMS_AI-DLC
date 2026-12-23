@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 import {
   COMPONENTS,
   DEVICES,
+  STATION,
   login,
   pour,
   prepareComponent,
@@ -127,6 +128,50 @@ test.describe('Step 28 — UI validation', () => {
     const strip = page.locator('footer');
     await expect(strip).toContainText('OrgaTEX');
     await expect(strip).not.toContainText('NaN');
+  });
+
+  test('D-04 — the station SELECTS the scale, it does not echo the recipe', async ({
+    page,
+    request,
+  }) => {
+    await resetAndSeed(request);
+    await clearFaults(request);
+    await login(page);
+    await page.getByTestId('batch-B-24187').click();
+    await expect(page.getByTestId('view-weigh')).toBeVisible();
+
+    /**
+     * The gap this closes.
+     *
+     * The five-component run crosses both scales, and that was cited as evidence
+     * for D-04 — wrongly. The recipe carries a `scaleId` per component, so a
+     * station that simply rendered the MES's value passed that assertion while
+     * selecting nothing at all. `routeComponent()` was in fact never called
+     * outside its own unit tests.
+     *
+     * Asserting selection therefore requires a case where the two could differ.
+     * The registry is the only input to D-04, so the check is that the station
+     * exposes a registry at all and routes a 1240 g target to the smallest scale
+     * whose capacity clears it — the 3 kg, not the 32 kg.
+     */
+    const registry = await request.get(`${DEVICES}/api/scales`);
+    const body = (await registry.json()) as {
+      scales: { scaleId: string; capacityQty: string; unit: string }[];
+    };
+    // Both scales must exist, or "chose the smallest that fits" is vacuous.
+    expect(body.scales.map((s) => s.scaleId).sort()).toEqual(['SCALE-32KG', 'SCALE-3KG']);
+
+    // 1240 g fits the 3 kg scale, so D-04 must choose it over the 32 kg.
+    await expect(page.getByText('SCALE-3KG').first()).toBeVisible();
+
+    // And the station must have a loaded registry — an empty one makes
+    // routeComponent fall through to the MES value and look identical.
+    const status = await request.get(`${STATION}/api/status`);
+    const health = (await status.json()) as { scale: { label: string } };
+    // The label comes from the registry. Falling back prints the raw id, which
+    // is precisely the symptom of the registry never having been loaded.
+    expect(health.scale.label).not.toBe('SCALE-3KG');
+    expect(health.scale.label).toContain('3 kg');
   });
 
   test('NFR-07 — every interactive target is at least 15 mm', async ({ page, request }) => {

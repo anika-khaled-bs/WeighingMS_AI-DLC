@@ -225,6 +225,26 @@ export function createWeighingSession(
     return map;
   }
 
+  /**
+   * The scale this station will weigh the component on — **D-04**.
+   *
+   * The recipe carries a `scaleId`, but which physical scale is bolted to THIS
+   * station is not something the MES can know. D-04 selects the smallest-capacity
+   * scale whose capacity clears the target, which reproduces the recipe's
+   * assignment for the seed data while inventing no threshold.
+   *
+   * The MES value is the fallback, used only when selection cannot run at all —
+   * an empty registry, or no scale in the component's unit that fits. Falling
+   * back silently is what hid the fact that selection was never wired: the
+   * recipe's value always looked right, so nobody noticed nothing was choosing
+   * it. A disagreement is therefore audited by `scaleFor`'s callers rather than
+   * swallowed.
+   */
+  function scaleFor(component: CachedComponent): string {
+    const routed = scales.routeComponent(component.target, component.tare);
+    return routed.ok ? routed.scaleId : component.scaleId;
+  }
+
   function activeOf(batchId: string): CachedComponent | undefined {
     const map = progressMap(batchId);
     return materials
@@ -260,7 +280,7 @@ export function createWeighingSession(
 
     // Device preconditions (unit 004). Fail closed: no reading means the station
     // cannot see a weight and must not record one.
-    const block = scales.blockingReason(component.scaleId);
+    const block = scales.blockingReason(scaleFor(component));
     if (block !== undefined && block.kind !== 'NO_SUITABLE_SCALE') {
       blockers.push(block.kind);
     }
@@ -294,7 +314,7 @@ export function createWeighingSession(
       const latest = scales.latest();
 
       const live =
-        latest !== undefined && latest.reading.scaleId === component.scaleId
+        latest !== undefined && latest.reading.scaleId === scaleFor(component)
           ? quantity(latest.reading.netQty, component.unit)
           : undefined;
 
@@ -313,7 +333,7 @@ export function createWeighingSession(
         bandMinQty: toDecimalString(bandMin(b)),
         bandMaxQty: toDecimalString(bandMax(b)),
         axisMax: component.axisMax,
-        scaleId: component.scaleId,
+        scaleId: scaleFor(component),
         lotId: state.lotId,
         containerId: state.containerId,
         liveQty: live === undefined ? undefined : toDecimalString(live),
@@ -334,7 +354,7 @@ export function createWeighingSession(
       const live =
         component !== undefined &&
         latest !== undefined &&
-        latest.reading.scaleId === component.scaleId
+        latest.reading.scaleId === scaleFor(component)
           ? quantity(latest.reading.netQty, component.unit)
           : undefined;
 
@@ -383,7 +403,7 @@ export function createWeighingSession(
           override === undefined ? 0 : 1,
           override?.supervisorId ?? null,
           override?.reason ?? null,
-          component.scaleId,
+          scaleFor(component),
           reading?.inCalibration === true ? 1 : 0,
           operatorId,
           recordedAt,
@@ -400,7 +420,7 @@ export function createWeighingSession(
             unit: component.unit,
             zone,
             overridden: override !== undefined,
-            scaleId: component.scaleId,
+            scaleId: scaleFor(component),
           },
         });
 
