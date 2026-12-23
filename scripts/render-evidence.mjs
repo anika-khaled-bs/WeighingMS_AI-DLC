@@ -33,6 +33,10 @@ function toHtml(md) {
   const out = [];
   const lines = md.split('\n');
   let table = null;
+  // Fenced code and blockquotes: without these, ``` leaks into the page as a
+  // stray backtick pair and every quoted line renders with a literal '>'.
+  let fence = null;
+  let quote = [];
   // Markdown wraps paragraphs across source lines; joining them is what makes
   // the rendered text read as prose rather than as a column of fragments.
   let para = [];
@@ -58,7 +62,39 @@ function toHtml(md) {
     table = null;
   };
 
+  const flushQuote = () => {
+    if (quote.length === 0) return;
+    out.push(`<blockquote>${quote.map((q) => inline(q)).join(' ')}</blockquote>`);
+    quote = [];
+  };
+
   for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      if (fence === null) {
+        flushPara();
+        flushQuote();
+        flushTable();
+        fence = [];
+      } else {
+        out.push(`<pre>${escapeHtml(fence.join('\n'))}</pre>`);
+        fence = null;
+      }
+      continue;
+    }
+    if (fence !== null) {
+      fence.push(line);
+      continue;
+    }
+
+    const quoted = /^>\s?(.*)$/.exec(line);
+    if (quoted !== null) {
+      flushPara();
+      flushTable();
+      quote.push(quoted[1]);
+      continue;
+    }
+    flushQuote();
+
     const cells = /^\|(.+)\|\s*$/.exec(line);
     if (cells !== null) {
       const parts = cells[1].split('|').map((c) => c.trim());
@@ -96,7 +132,9 @@ function toHtml(md) {
     para.push(line.trim());
   }
   flushPara();
+  flushQuote();
   flushTable();
+  if (fence !== null) out.push(`<pre>${escapeHtml(fence.join('\n'))}</pre>`);
   return out.join('\n');
 }
 
@@ -117,6 +155,11 @@ const html = `<!doctype html><meta charset="utf-8"><style>
          font:13px ui-monospace,SFMono-Regular,Menlo,monospace; }
   strong { color:#fff; }
   a { color:#58a6ff; text-decoration:none; }
+  blockquote { margin:14px 0; padding:12px 16px; border-left:3px solid #ffb454;
+               background:#1a1710; color:#e8d9bd; border-radius:0 5px 5px 0; }
+  pre { background:#0b0f15; border:1px solid #222a35; border-radius:6px; padding:14px 16px;
+        font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; color:#c9d4e2;
+        overflow-x:auto; white-space:pre-wrap; word-break:break-word; margin:12px 0; }
   table { border-collapse:collapse; margin:12px 0; width:100%; }
   th,td { border:1px solid #222a35; padding:7px 11px; text-align:left; vertical-align:top; font-size:14px; }
   th { background:#161b22; color:#fff; font-weight:600; }

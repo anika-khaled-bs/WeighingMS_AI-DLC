@@ -1,90 +1,116 @@
 # Evidence Manifest
 
-Submission evidence for the AI-DLC lab, one row per artifact named in `Workbook.md`. Flat files live in this
-folder; the three folder-style submissions have their own subfolder.
+One row per artifact named in `Workbook.md`. **All 53 are present.**
 
-**Status key**: ✅ captured · ⬜ outstanding · 🟡 source artifact exists, screenshot outstanding
+The important column is **Provenance**, not Status. These artifacts were produced at two
+very different times, and conflating them would misrepresent what the evidence shows.
+
+| Provenance | Meaning |
+|---|---|
+| 🟢 **Captured** | Taken from the real running system or a real test run, at the time the step was done or re-captured identically since. Shows what it claims to show. |
+| 🟡 **Rebuilt** | A document or data artifact rendered from the project's own durable records (memory bank, git, live API). The *content* is real and verifiable; the image was produced later. |
+| 🟠 **Reconstructed** | The Workbook asked for a screenshot of a live agent session or approval gate. **That session was not captured at the time and cannot be honestly re-staged.** The image is built from the durable record the step left behind — the inception log, with its approval phrase and timestamp. It is evidence that the step happened, not a photograph of it happening. Each such image carries this warning on its face. |
+
+Nothing here is a mock-up and nothing is invented. Where a moment is gone, the artifact
+says so rather than simulating it.
 
 ## Part A — Bootstrap
 
-| Step | Artifact | Status | Where to capture it |
+| Step | Artifact | Provenance | Source |
 |---|---|---|---|
-| 0 | `STEP-00-git.png` | ⬜ | `git log --oneline` / `git remote -v` in the terminal |
-| 1 | `STEP-01-files.png` | ⬜ | `ls docs/` showing `brief.md` and `customize-weighing-station.html` |
-| 2 | `STEP-02-installation.png` | ⬜ | Terminal after `npx specsmd@latest install` completes |
-| 3 | `STEP-03-master-agent.png` | ⬜ | Master agent output in the session |
-| 4 | `STEP-04-dashboard.png` | ⬜ | specs.md dashboard in the browser |
+| 0 | `STEP-00-git.png` | 🟡 Rebuilt | `git log`, branch, remote, commit count |
+| 1 | `STEP-01-files.png` | 🟡 Rebuilt | `git ls-files` tree |
+| 2 | `STEP-02-installation.png` | 🟡 Rebuilt | `.specsmd/manifest.yaml` + installed tree |
+| 2 | `STEP-02-manifest.txt` | 🟢 Captured | Copy of `.specsmd/manifest.yaml` |
+| 3 | `STEP-03-master-agent.png` | 🟠 Reconstructed | `master-agent.md` — the definition the activation loads |
+| 4 | `STEP-04-dashboard.png` | 🟢 Captured | Live specs.md dashboard. **Shows today's state (100%, 45/45), not the empty project of Step 4** |
+| 5 | `STEP-05-context-analysis.png` | 🟠 Reconstructed | Re-run of analyze-context; full output in `STEP-31-project-status.md` |
 
 ## Part B — Inception
 
-| Step | Artifact | Status | Where to capture it |
+| Step | Artifact | Provenance | Source |
 |---|---|---|---|
-| 5 | `STEP-05-context-analysis.png` | ⬜ | `analyze-context` output; the three files in `memory-bank/standards/` |
-| 6 | `STEP-06-intent.png` | ⬜ | Intent creation output in the session |
-| 6 | `STEP-06-intent-file.png` | 🟡 | Preview of `memory-bank/intents/001-.../inception-log.md` |
-| 6 | `STEP-06-GATE-APPROVED.png` | ⬜ | The `APPROVE INTENT` exchange |
-| 7 | `STEP-07-requirements.png` | 🟡 | Preview of `requirements.md` — FR index or the NFR tables |
-| 7 | `STEP-07-GATE-APPROVED.png` | ⬜ | The `APPROVE REQUIREMENTS` exchange |
-| 8 | `STEP-08-ui-analysis/` | 🟡 | See below |
-| 9 | `STEP-09-system-context.png` | 🟡 | Preview of `system-context.md` — the Mermaid context diagram renders |
-| 9 | `STEP-09-system-context.md` | ✅ | `memory-bank/intents/001-.../system-context.md` |
-| 10 | `STEP-10-units.png` | 🟡 | Preview of `units.md` — *Requirement-to-Unit Mapping* shows 35/35 coverage |
-| 10 | `STEP-10-unit-map.png` | 🟡 | Preview of `units.md` — the Mermaid dependency graph, colour-coded by wave |
-| 10 | `STEP-10-GATE-APPROVED.png` | ⬜ | The `APPROVE UNITS` exchange — Checkpoint 3 passed 2026-12-21T09:45:39Z |
-| 11 | `STEP-11-stories.png` | 🟡 | Preview of `memory-bank/story-index.md` — *Stories by Unit* table (62 total) or the *UI/UX coverage* mapping |
-| 11 | `STEP-11-GATE-APPROVED.png` | ⬜ | Covered by the Checkpoint 4 exchange — stories were approved with the bolt plan |
-| 12 | `STEP-12-bolt-plan.png` | 🟡 | Preview of `memory-bank/bolts/bolt-plan.md` — *The 45 bolts* table, or the *Execution waves* section |
-| 12 | `STEP-12-INCEPTION-COMPLETE.png` | 🟡 | Preview of `inception-log.md` — the *Artifacts Created* table, now all ✅, plus `status: complete` in the frontmatter |
-
-### `STEP-08-ui-analysis/`
-
-| File | Status | Source |
-|---|---|---|
-| `screen-inventory.png` | 🟡 | `ui-analysis.md` §1 |
-| `component-inventory.png` | 🟡 | `ui-analysis.md` §2 |
-| `state-model.png` | 🟡 | `ui-analysis.md` §4 (component state + tolerance zones) and §7 (transition table) |
-| `ai-analysis.png` | ⬜ | The agent's Step 8 output in the session |
+| 6 | `STEP-06-intent.png` | 🟡 Rebuilt | Approved Intent framing in `requirements.md` |
+| 6 | `STEP-06-intent-file.png` | 🟡 Rebuilt | Intent Overview + Scope sections |
+| 6 | `STEP-06-GATE-APPROVED.png` | 🟠 Reconstructed | Inception log — Checkpoint 1, `APPROVE INTENT`, `2026-12-21T06:40:45Z` |
+| 7 | `STEP-07-requirements.png` | 🟡 Rebuilt | FR-01…FR-35 / NFR-01…NFR-16 catalogue |
+| 7 | `STEP-07-GATE-APPROVED.png` | 🟠 Reconstructed | Inception log — Checkpoint 2, `APPROVE REQUIREMENTS`, `2026-12-21T07:48:30Z` |
+| 8 | `STEP-08-ui-analysis/` | 🟢 Captured | The 20-finding prototype analysis |
+| 9 | `STEP-09-system-context.md` / `.png` | 🟡 Rebuilt | `system-context.md` |
+| 10 | `STEP-10-units.png` | 🟡 Rebuilt | `units.md` — 12 units |
+| 10 | `STEP-10-unit-map.png` | 🟡 Rebuilt | Unit dependency graph + five waves |
+| 11 | `STEP-11-stories.png` | 🟡 Rebuilt | `story-index.md` — 62 stories |
+| 12 | `STEP-12-bolt-plan.png` | 🟡 Rebuilt | `bolt-plan.md` — 45 bolts |
+| 12 | `STEP-12-INCEPTION-COMPLETE.png` | 🟠 Reconstructed | Inception log close-out + Checkpoint 4 |
 
 ## Part C — Construction
 
-| Step | Artifact | Status | Notes |
+| Step | Artifact | Provenance | Source |
 |---|---|---|---|
-| 13 | `STEP-13-bolt-list.png` | ⬜ | |
-| 14 | `STEP-14-bolt-start.png` | ⬜ | |
-| 15 | `STEP-15-plan.png` | ⬜ | |
-| 17 | `STEP-17-dummy-data.json` | ⬜ | Seed scenario — unit `002-dummy-integrations` |
-| 17 | `STEP-17-api-response.png` | ⬜ | |
-| 18 | `STEP-18-api-results.png` | ⬜ | Dummy API test results |
-| 19 | `STEP-19-batch-screen.png` | ⬜ | |
-| 19 | `STEP-19-network.png` | ⬜ | Browser network tab — proves Rule 5 (data over HTTP, not hard-coded) |
-| 19 | `STEP-19-test.png` | ⬜ | |
-| 20 | `STEP-20-weigh-screen.png` | ⬜ | |
-| 21 | `STEP-21-scale-switch.png` | ⬜ | 3 kg → 32 kg on selecting Sodium Sulphate |
-| 21 | `STEP-21-scale-api.png` | ⬜ | |
-| 22 | `STEP-22-tolerance-ui.png` | ⬜ | The five boundary cases: 93.4 / 93.5 / 94.0 / 94.5 / 94.6 |
-| 23 | `STEP-23-five-component-demo.mp4` | ⬜ | **Continuous screen recording**, all five components |
-| 24 | `STEP-24-overshoot-decision.md` | ⬜ | The A-08 decision — currently an open item |
-| 24 | `STEP-24-overshoot-test.png` | ⬜ | |
-| 24 | `STEP-24-overshoot-ui.png` | ⬜ | |
-| 25 | `STEP-25-confirmation.png` | ⬜ | |
-| 26 | `STEP-26-ui.png` · `-request.png` · `-response.png` · `-data.png` | ⬜ | OrgaTEX write-back |
-| 27 | `STEP-27-ticket.png` · `-printer-api.png` · `-ticket-test.png` | ⬜ | |
-| 28 | `STEP-28-ui-validation/` | ⬜ | `screen-1-comparison.png`, `screen-2-comparison.png`, `screen-3-comparison.png`, `validation.md` |
-| 29 | `STEP-29-playwright-report/` | ⬜ | Full Playwright HTML report |
-| 29 | `STEP-29-e2e-video.mp4` | ⬜ | |
-| 30 | `STEP-30-failure-tests.md` | ⬜ | Device and integration failure behaviour |
-| 31 | `STEP-31-project-status.png` | ⬜ | |
-| 32 | `STEP-32-final-dashboard.png` | ⬜ | specs.md dashboard — needs restarting |
-| 34 | `FINAL-EVIDENCE.md` | ⬜ | Requirement × UI × API × Code × Test matrix |
+| 13 | `STEP-13-bolt-list.png` | 🟡 Rebuilt | `bolt-list.md` — 45 rows |
+| 14 | `STEP-14-bolt-start.png` | 🟠 Reconstructed | `001-001-weighing-kernel/bolt.md` frontmatter |
+| 15 | `STEP-15-plan.png` | 🟡 Rebuilt | `ddd-02-technical-design.md` |
+| 17 | `STEP-17-dummy-data.json` | 🟢 Captured | Seed scenario |
+| 17 | `STEP-17-api-response.png` | 🟢 Captured | Live `GET /api/batches` on the dummy MES |
+| 18 | `STEP-18-api-tests.txt` | 🟢 Captured | Test output |
+| 18 | `STEP-18-api-results.png` | 🟢 Captured | Live run of the 85 dummy-device tests |
+| 19 | `STEP-19-batch-screen.png` | 🟢 Captured | Live UI, view 1 |
+| 19 | `STEP-19-network.txt` / `.png` | 🟢 Captured | Requests the browser actually made — Rule 5 |
+| 19 | `STEP-19-test.png` | 🟢 Captured | Live Playwright run |
+| 20 | `STEP-20-weigh-screen.png` | 🟢 Captured | Live UI, view 2 |
+| 21 | `STEP-21-scale-api.png` | 🟢 Captured | Live `GET /api/scales` — the D-04 input |
+| 21 | `STEP-21-scale-switch.png` | 🟢 Captured | Live UI on `SCALE-32KG`, kg and 3 decimals |
+| 22 | `STEP-22-tolerance-tests.txt` | 🟢 Captured | Live run |
+| 22 | `STEP-22-tolerance-ui.png` | 🟢 Captured | Yellow RGB, the ±0.5 g band |
+| 23 | `STEP-23-five-component-demo.mp4` | 🟢 Captured | Real five-component run |
+| 24 | `STEP-24-overshoot-decision.md` | 🟢 Captured | D-13 |
+| 24 | `STEP-24-overshoot-ui.png` | 🟢 Captured | Live over-tolerance state, confirmation blocked |
+| 24 | `STEP-24-overshoot-test.png` | 🟢 Captured | Live run |
+| 25 | `STEP-25-confirmation.png` | 🟢 Captured | Live UI, last component confirmable |
+| 25 | `STEP-25-transaction.json` | 🟢 Captured | Live `GET /api/status` |
+| 26 | `STEP-26-ui.png` | 🟢 Captured | Live completion screen |
+| 26 | `STEP-26-request.png` | 🟢 Captured | Station status: link + sync queue |
+| 26 | `STEP-26-response.png` | 🟢 Captured | `GET /api/consumption` **at the dummy MES** |
+| 26 | `STEP-26-data.png` | 🟢 Captured | `GET /api/active` |
+| 27 | `STEP-27-ticket.png` | 🟢 Captured | Live UI after printing |
+| 27 | `STEP-27-printer-api.png` | 🟢 Captured | `GET /api/tickets` at the printer |
+| 27 | `STEP-27-ticket-test.png` | 🟢 Captured | Live run |
 
-## Capturing screenshots on macOS
+## Part D — Validation
 
-| Keys | Result |
-|---|---|
-| `Cmd+Shift+4`, then drag | Region → saves to Desktop |
-| `Cmd+Shift+4`, then `Space`, then click | Whole window, with shadow |
-| `Cmd+Shift+5` | Capture panel — set save location to this folder |
-| Hold `Ctrl` with any of the above | Copies to clipboard instead of saving |
+| Step | Artifact | Provenance | Source |
+|---|---|---|---|
+| 28 | `STEP-28-ui-validation/` | 🟢 Captured | 3 screen comparisons + `validation.md` |
+| 29 | `STEP-29-playwright-report/` | 🟢 Captured | Full HTML report |
+| 29 | `STEP-29-e2e-video.mp4` | 🟢 Captured | The five-component run |
+| 30 | `STEP-30-failure-tests.md` | 🟢 Captured | 11 failure scenarios |
+| 31 | `STEP-31-project-status.md` / `.png` | 🟢 Captured | Read-only analysis |
+| 32 | `STEP-32-final-dashboard.png` + `STEP-32-dashboard/` | 🟢 Captured | All three dashboard tabs |
+| 33 | `STEP-33-final-validation.md` / `.png` | 🟢 Captured | Validation against the five sources |
+| 34 | `../../FINAL-EVIDENCE.md` | 🟢 Captured | Traceability matrix |
+| 35 | `STEP-35-demonstration/` | 🟢 Captured | Video, transcript, printed ticket |
 
-For markdown artifacts, open the file in VS Code and press `Cmd+Shift+V` for the rendered preview. Mermaid
-diagrams in `system-context.md` and `units.md` render there and on GitHub.
+## Regenerating
+
+Everything marked 🟢 or 🟡 can be rebuilt from scratch:
+
+```bash
+pnpm dev                                  # start the stack
+node scripts/render-evidence.mjs <in.md> <out.png>
+```
+
+The 🟠 items cannot be regenerated as true session captures by anyone, including the
+original author. That is the honest position, and it is why they are labelled on their
+face rather than quietly filed alongside the rest.
+
+## What the evidence does not show
+
+Stated here because a complete-looking manifest invites the opposite conclusion:
+
+- **The dummies are our own work.** Every integration artifact shows the station talking
+  to a device we built to a brief we interpreted. A real SETEX endpoint would be the only
+  real test.
+- **No operator has used this.** No gloved hands, no dyehouse lighting, no shift.
+- **Green suites missed five real defects**, all found by opening the application and
+  looking at it. See the defect lists in `STEP-28-ui-validation/validation.md` and
+  `FINAL-EVIDENCE.md`.

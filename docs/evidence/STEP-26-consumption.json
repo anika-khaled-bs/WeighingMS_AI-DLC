@@ -1,0 +1,64 @@
+{
+  "consumption": [
+    {
+      "batchId": "B-24187",
+      "componentId": "DYE-4471-B",
+      "actualQty": "1242.4",
+      "unit": "g",
+      "lotId": "2026-0341",
+      "operatorId": "OP-1",
+      "overridden": false,
+      "recordedAt": "2026-12-23T12:59:48.838Z",
+      "idempotencyKey": "B-24187:DYE-4471-B",
+      "receivedAt": "2026-12-23T13:00:06.304Z"
+    },
+    {
+      "batchId": "B-24187",
+      "componentId": "DYE-2204-R",
+      "actualQty": "386.8",
+      "unit": "g",
+      "lotId": "2026-0298",
+      "operatorId": "OP-1",
+      "overridden": false,
+      "recordedAt": "2026-12-23T12:59:53.253Z",
+      "idempotencyKey": "B-24187:DYE-2204-R",
+      "receivedAt": "2026-12-23T13:00:06.305Z"
+    },
+    {
+      "batchId": "B-24187",
+      "componentId": "DYE-4471-Y",
+      "actualQty": "94.2",
+      "unit": "g",
+      "lotId": "2026-0387",
+      "operatorId": "OP-1",
+      "overridden": false,
+      "recordedAt": "2026-12-23T12:59:57.920Z",
+      "idempotencyKey": "B-24187:DYE-4471-Y",
+      "receivedAt": "2026-12-23T13:00:06.306Z"
+    },
+    {
+      "batchId": "B-24187",
+      "componentId": "AUX-0101",
+      "actualQty": "24.048",
+      "unit": "kg",
+      "lotId": "2026-0112",
+      "operatorId": "OP-1",
+      "overridden": false,
+      "recordedAt": "2026-12-23T13:00:02.220Z",
+      "idempotencyKey": "B-24187:AUX-0101",
+      "receivedAt": "2026-12-23T13:00:06.307Z"
+    },
+    {
+      "batchId": "B-24187",
+      "componentId": "AUX-0107",
+      "actualQty": "9.619",
+      "unit": "kg",
+      "lotId": "2026-0155",
+      "operatorId": "OP-1",
+      "overridden": false,
+      "recordedAt": "2026-12-23T13:00:06.286Z",
+      "idempotencyKey": "B-24187:AUX-0107",
+      "receivedAt": "2026-12-23T13:00:06.307Z"
+    }
+  ]
+}

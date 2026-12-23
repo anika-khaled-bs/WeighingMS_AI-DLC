@@ -1,0 +1,33 @@
+✓ src/tolerance.test.ts > Workbook Step 22 — the boundary contract > 93.4 g against 94.0 ± 0.5 is near
+✓ src/tolerance.test.ts > Workbook Step 22 — the boundary contract > 93.5 g against 94.0 ± 0.5 is ok
+✓ src/tolerance.test.ts > Workbook Step 22 — the boundary contract > 94.0 g against 94.0 ± 0.5 is ok
+✓ src/tolerance.test.ts > Workbook Step 22 — the boundary contract > 94.5 g against 94.0 ± 0.5 is ok
+✓ src/tolerance.test.ts > Workbook Step 22 — the boundary contract > 94.6 g against 94.0 ± 0.5 is over
+✓ src/tolerance.test.ts > T-1 — both bounds are inclusive > treats target + tolerance exactly as ok, not over
+✓ src/tolerance.test.ts > T-1 — both bounds are inclusive > treats target − tolerance exactly as ok, not near
+✓ src/tolerance.test.ts > T-1 — both bounds are inclusive > is over one increment above the upper bound
+✓ src/tolerance.test.ts > T-1 — both bounds are inclusive > is near one increment below the lower bound
+✓ src/tolerance.test.ts > T-1 — both bounds are inclusive > exposes the bounds it used
+✓ src/tolerance.test.ts > the five-point sweep across every seed component > Blue RSPL sweeps near / ok / ok / ok / over
+✓ src/tolerance.test.ts > the five-point sweep across every seed component > Red RB sweeps near / ok / ok / ok / over
+✓ src/tolerance.test.ts > the five-point sweep across every seed component > Yellow RGB sweeps near / ok / ok / ok / over
+✓ src/tolerance.test.ts > the five-point sweep across every seed component > Sodium Sulphate sweeps near / ok / ok / ok / over
+✓ src/tolerance.test.ts > the five-point sweep across every seed component > Soda Ash sweeps near / ok / ok / ok / over
+✓ src/tolerance.test.ts > T-3 — evaluation runs on the unrounded value > rejects a reading that would appear acceptable once displayed
+✓ src/tolerance.test.ts > T-3 — evaluation runs on the unrounded value > accepts a reading just inside the bound at full precision
+✓ src/tolerance.test.ts > T-4 — near never permits confirmation > 93.4 g is not confirmable
+✓ src/tolerance.test.ts > T-4 — near never permits confirmation > 90.0 g is not confirmable
+✓ src/tolerance.test.ts > T-4 — near never permits confirmation > 84.6 g is not confirmable
+✓ src/tolerance.test.ts > T-4 — near never permits confirmation > only ok is confirmable
+✓ src/tolerance.test.ts > the near / under boundary > is target × 0.9, exactly
+✓ src/tolerance.test.ts > the near / under boundary > is near at exactly 84.6 g and under just below
+✓ src/tolerance.test.ts > the near / under boundary > computes the threshold exactly for a kilogram component
+✓ src/tolerance.test.ts > T-5 — totality > handles a zero tolerance by degenerating cleanly
+✓ src/tolerance.test.ts > T-5 — totality > handles a zero reading
+✓ src/tolerance.test.ts > T-5 — totality > handles a negative reading without throwing
+✓ src/tolerance.test.ts > T-5 — totality > handles a reading far above target
+✓ src/tolerance.test.ts > T-5 — totality > handles a tolerance wide enough to make near unreachable
+✓ src/tolerance.test.ts > unit safety carries over from the kernel > will not evaluate grams against a kilogram band
+✓ src/tolerance.test.ts > zone severity is display ordering only > orders ok first and over last
+Test Files  1 passed (1)
+Tests  31 passed (31)

@@ -1,0 +1,10 @@
+{
+  "jobs": [
+    {
+      "jobId": "JOB-0001",
+      "ticketId": "T-B-24187-235d7d51",
+      "payload": "BATCH       B-24187\nORDER       SO-9931\nMACHINE     JET-04\nSHADE       Teal 4C\nOPERATOR    OP-1\nCOMPLETED   2026-12-23T13:00:07.337Z\n------------------------------------------\nCOMPONENT            TARGET    ACTUAL   \nRemazol Brill. Blue… 1240.0 g  1242.4 g \nRemazol Red RB       386.0 g   386.8 g  \nRemazol Yellow RGB   94.0 g    94.2 g   \nSodium Sulphate      24.000 kg 24.048 kg\nSoda Ash             9.600 kg  9.619 kg \n------------------------------------------\nTOTAL       35.3904 kg\nRESULT      ALL WITHIN TOLERANCE\n[CODE128] B-24187",
+      "acceptedAt": "2026-12-23T13:00:07.338Z"
+    }
+  ]
+}

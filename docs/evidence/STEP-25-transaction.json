@@ -1,0 +1,28 @@
+{
+  "orgatex": {
+    "link": "connected",
+    "lastContactAt": "2026-12-23T12:59:10.443Z",
+    "cacheAgeMs": 56991,
+    "pendingSyncCount": 0,
+    "deadSyncCount": 0,
+    "lastError": null
+  },
+  "scale": {
+    "scaleId": "SCALE-3KG",
+    "label": "3 kg precision",
+    "link": "never-connected",
+    "inCalibration": true,
+    "overRange": false
+  },
+  "scanner": {
+    "link": "available",
+    "lastSuccessAt": "2026-12-23T13:00:07.434Z",
+    "manualEntryPermitted": false
+  },
+  "printer": {
+    "connected": true,
+    "queueDepth": 1,
+    "queued": 0
+  },
+  "stationTime": "2026-12-23T13:00:07.434Z"
+}
