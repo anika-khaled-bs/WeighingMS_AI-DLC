@@ -108,7 +108,23 @@ export default tseslint.config(
   {
     // Build tooling sits outside the typed projects by design — a vite config is
     // not product code and should not be held to the project's type graph.
-    files: ['eslint.config.js', '**/vitest.config.ts', '**/vite.config.ts'],
+    // `scripts/` holds evidence-rendering tooling, which produces documentation
+    // images and ships nothing. The E2E harness is NOT here: it asserts
+    // requirement thresholds, so it is typed like product code via
+    // `tsconfig.e2e.json`.
+    files: [
+      'eslint.config.js',
+      'scripts/**',
+      '**/vitest.config.ts',
+      '**/vite.config.ts',
+    ],
     ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      // These run under Node directly, so `process` and `console` are real. The
+      // product packages get their Node globals from their tsconfig `types`,
+      // which this group deliberately opts out of.
+      globals: { process: 'readonly', console: 'readonly' },
+    },
   },
 );
